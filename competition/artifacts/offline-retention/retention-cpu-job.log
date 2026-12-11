@@ -1,0 +1,86 @@
+Running 1 items in this shard
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_routing_pinned_on_its_own_picks_changes_nothing[gpt_oss] _________
+tests/cpu/conventions/test_ep_grad_scoring.py:739: in test_routing_pinned_on_its_own_picks_changes_nothing
+    assert F.cosine_similarity(param.grad.float().flatten(), natural[name].flatten(), dim=0) > 0.9999, name
+E   AssertionError: model.layers.0.self_attn.k_proj.bias
+E   assert tensor(0.9999) > 0.9999
+E    +  where tensor(0.9999) = <built-in method cosine_similarity of type object at 0x7f4ee0ae5180>(tensor([ 0.2539, -0.0771,  0.0188, -0.0110,  0.0270,  0.0608,  0.0228,  0.0503,\n         0.0449, -0.0327, -0.0095,  0....8,  0.0023,  0.0776,  0.0903,  0.0250,\n         0.0481, -0.0398, -0.0065,  0.0064,  0.0084,  0.0287, -0.0156, -0.0713]), tensor([ 2.5781e-01, -7.6172e-02,  1.9165e-02, -1.2695e-02,  2.6855e-02,\n         6.1523e-02,  2.3071e-02,  5.1025e-02...        4.8340e-02, -4.0039e-02, -6.9580e-03,  5.9814e-03,  9.2163e-03,\n         2.8564e-02, -1.6113e-02, -7.1777e-02]), dim=0)
+E    +    where <built-in method cosine_similarity of type object at 0x7f4ee0ae5180> = F.cosine_similarity
+E    +    and   tensor([ 0.2539, -0.0771,  0.0188, -0.0110,  0.0270,  0.0608,  0.0228,  0.0503,\n         0.0449, -0.0327, -0.0095,  0....8,  0.0023,  0.0776,  0.0903,  0.0250,\n         0.0481, -0.0398, -0.0065,  0.0064,  0.0084,  0.0287, -0.0156, -0.0713]) = <built-in method flatten of Tensor object at 0x7f4e2a1b0140>()
+E    +      where <built-in method flatten of Tensor object at 0x7f4e2a1b0140> = tensor([ 0.2539, -0.0771,  0.0188, -0.0110,  0.0270,  0.0608,  0.0228,  0.0503,\n         0.0449, -0.0327, -0.0095,  0....8,  0.0023,  0.0776,  0.0903,  0.0250,\n         0.0481, -0.0398, -0.0065,  0.0064,  0.0084,  0.0287, -0.0156, -0.0713]).flatten
+E    +        where tensor([ 0.2539, -0.0771,  0.0188, -0.0110,  0.0270,  0.0608,  0.0228,  0.0503,\n         0.0449, -0.0327, -0.0095,  0....8,  0.0023,  0.0776,  0.0903,  0.0250,\n         0.0481, -0.0398, -0.0065,  0.0064,  0.0084,  0.0287, -0.0156, -0.0713]) = <built-in method float of Tensor object at 0x7f4e2a1b2800>()
+E    +          where <built-in method float of Tensor object at 0x7f4e2a1b2800> = tensor([ 0.2539, -0.0771,  0.0188, -0.0110,  0.0270,  0.0608,  0.0228,  0.0503,\n         0.0449, -0.0327, -0.0095,  0....  0.0250,\n         0.0481, -0.0398, -0.0065,  0.0064,  0.0084,  0.0287, -0.0156, -0.0713],\n       dtype=torch.bfloat16).float
+E    +            where tensor([ 0.2539, -0.0771,  0.0188, -0.0110,  0.0270,  0.0608,  0.0228,  0.0503,\n         0.0449, -0.0327, -0.0095,  0....  0.0250,\n         0.0481, -0.0398, -0.0065,  0.0064,  0.0084,  0.0287, -0.0156, -0.0713],\n       dtype=torch.bfloat16) = Parameter containing:\ntensor([0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., ..., 0., 0., 0., 0., 0., 0., 0.,\n        0., 0., 0., 0., 0., 0., 0., 0.], dtype=torch.bfloat16,\n       requires_grad=True).grad
+E    +    and   tensor([ 2.5781e-01, -7.6172e-02,  1.9165e-02, -1.2695e-02,  2.6855e-02,\n         6.1523e-02,  2.3071e-02,  5.1025e-02...        4.8340e-02, -4.0039e-02, -6.9580e-03,  5.9814e-03,  9.2163e-03,\n         2.8564e-02, -1.6113e-02, -7.1777e-02]) = <built-in method flatten of Tensor object at 0x7f4e2a39c6e0>()
+E    +      where <built-in method flatten of Tensor object at 0x7f4e2a39c6e0> = tensor([ 2.5781e-01, -7.6172e-02,  1.9165e-02, -1.2695e-02,  2.6855e-02,\n         6.1523e-02,  2.3071e-02,  5.1025e-02...        4.8340e-02, -4.0039e-02, -6.9580e-03,  5.9814e-03,  9.2163e-03,\n         2.8564e-02, -1.6113e-02, -7.1777e-02]).flatten
+---------------------------- Captured stderr setup -----------------------------
+[INFO|configuration_utils.py:1154] 2026-12-11 10:34:18,527 >> Generate config GenerationConfig {
+  "output_attentions": false,
+  "output_hidden_states": false,
+  "use_cache": true
+}
+
+[INFO|configuration_utils.py:1154] 2026-12-11 10:34:18,763 >> Generate config GenerationConfig {
+  "output_attentions": false,
+  "output_hidden_states": false,
+  "use_cache": true
+}
+
+------------------------------ Captured log setup ------------------------------
+WARNING  halo.distributed.expert_parallel.config:config.py:190 Distributed not initialized - using single process mode
+WARNING  halo.distributed.expert_parallel.config:config.py:190 Distributed not initialized - using single process mode
+=============================== warnings summary ===============================
+../../usr/local/lib/python3.12/dist-packages/torchao/dtypes/uintx/__init__.py:1
+  /usr/local/lib/python3.12/dist-packages/torchao/dtypes/uintx/__init__.py:1: DeprecationWarning: Importing from torchao.dtypes.uintx.dyn_int8_act_int4_wei_cpu_layout is deprecated. Please use 'from torchao.prototype.dtypes import Int8DynamicActInt4WeightCPULayout' instead. This import path will be removed in a future release of torchao. See https://github.com/pytorch/ao/issues/2752 for more details.
+    from .dyn_int8_act_int4_wei_cpu_layout import (
+
+../../usr/local/lib/python3.12/dist-packages/torchao/dtypes/uintx/__init__.py:22
+  /usr/local/lib/python3.12/dist-packages/torchao/dtypes/uintx/__init__.py:22: DeprecationWarning: Importing from torchao.dtypes.uintx.uintx_layout is deprecated. Please use 'from torchao.prototype.dtypes import UintxLayout, UintxTensor' instead. This import path will be removed in a future release of torchao. See https://github.com/pytorch/ao/issues/2752 for more details.
+    from .uintx_layout import (
+
+../../usr/local/lib/python3.12/dist-packages/torchao/dtypes/__init__.py:23
+  /usr/local/lib/python3.12/dist-packages/torchao/dtypes/__init__.py:23: DeprecationWarning: Importing BlockSparseLayout from torchao.dtypes is deprecated. Please use 'from torchao.prototype.dtypes import BlockSparseLayout' instead. This import path will be removed in a future torchao release. Please check issue: https://github.com/pytorch/ao/issues/2752 for more details. 
+    from .uintx.block_sparse_layout import BlockSparseLayout
+
+../../usr/local/lib/python3.12/dist-packages/torch/jit/_script.py:365: 14 warnings
+  /usr/local/lib/python3.12/dist-packages/torch/jit/_script.py:365: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+    warnings.warn(
+
+../../usr/local/lib/python3.12/dist-packages/fla/utils/hardware.py:62
+  /usr/local/lib/python3.12/dist-packages/fla/utils/hardware.py:62: UserWarning: Triton is not supported on current platform, roll back to CPU.
+    _cpu_device_warning()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/cpu/conventions/test_ep_grad_scoring.py::test_routing_pinned_on_its_own_picks_changes_nothing[gpt_oss]
+1 failed, 18 warnings in 57.11s
+BASE_CONTROL_EXIT=1
+Running 1262 items in this shard
+........................................................................ [  5%]
+........................................................................ [ 11%]
+.........uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 12%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 12%]
+uuuuuuuuuuuuuuu.uuu..............................................uuuuuuu [ 15%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu.uuuuuu [ 16%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu.................. [ 17%]
+........................................................F............... [ 23%]
+.......................................................................s [ 28%]
+sss........FF..................................uuuuuuuuuuuuuu........... [ 33%]
+...........uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 34%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu..uuuuuuuuuuuu [ 34%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 34%]
+uuu.....uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 34%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 34%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 34%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 34%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 34%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 34%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 34%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 34%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 34%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu.............uuuuu [ 35%]
+uu.....................uuuu............................................. [ 41%]
+............uuuuuuuuu..........................uuuuuuuuuuuuuuuuuuuuuuuuu [ 44%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu.............................. [ 46%]

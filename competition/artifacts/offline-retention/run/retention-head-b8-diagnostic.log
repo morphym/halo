@@ -1,0 +1,590 @@
+/usr/local/lib/python3.12/dist-packages/transformers/training_args.py:1541: FutureWarning: `gradient_checkpointing` is deprecated and will be removed in v6. Use `activation_checkpointing` instead.
+  warnings.warn(f"`{old}` is deprecated and will be removed in v6. Use `{new}` instead.", FutureWarning)
+/usr/local/lib/python3.12/dist-packages/transformers/training_args.py:1541: FutureWarning: `gradient_checkpointing_kwargs` is deprecated and will be removed in v6. Use `activation_checkpointing_kwargs` instead.
+  warnings.warn(f"`{old}` is deprecated and will be removed in v6. Use `{new}` instead.", FutureWarning)
+[INFO|training_args.py:1845] 2026-12-11 11:11:56,734 >> PyTorch: setting up devices
+12/11/2026 11:11:56 - INFO - halo.distributed.parallelism_config - ============================================================
+PARALLELISM: DATA PARALLEL
+  World: 1 (1 nodes × 1 GPUs)
+  Data parallel: 1 distinct batches
+  Gradient sync: 1 ranks
+============================================================
+12/11/2026 11:11:56 - INFO - halo.data.pipeline.coordinated_map - [loading dataset /tmp/retention-data/data/qwen3-4b-offline-grpo-1gpu/s6144/canonical.jsonl] Main (rank 0)...
+12/11/2026 11:11:56 - INFO - halo.data.sources.loading - Loading dataset from local file: /tmp/retention-data/data/qwen3-4b-offline-grpo-1gpu/s6144/canonical.jsonl
+
+Generating train split: 0 examples [00:00, ? examples/s][AGenerating train split: 2048 examples [00:00, 35708.67 examples/s]
+12/11/2026 11:11:57 - WARNING - halo.data.sources.corpus - Dataset /tmp/retention-data/data/qwen3-4b-offline-grpo-1gpu/s6144/canonical.jsonl has no test split, using first 100 samples as test
+12/11/2026 11:11:57 - INFO - halo.data.pipeline.coordinated_map - [loading dataset /tmp/retention-data/data/qwen3-4b-offline-grpo-1gpu/s6144/canonical.jsonl] Main (rank 0) completed
+12/11/2026 11:11:57 - INFO - halo.data.pipeline.coordinated_map - [filter operation (filtering empty prompt (train))] Main (rank 0)...
+
+filtering empty prompt (train):   0%|          | 0/2048 [00:00<?, ? examples/s][Afiltering empty prompt (train): 100%|██████████| 2048/2048 [00:00<00:00, 30114.34 examples/s]
+12/11/2026 11:11:57 - INFO - halo.data.pipeline.coordinated_map - [filter operation (filtering empty prompt (train))] Main (rank 0) completed
+12/11/2026 11:11:57 - INFO - halo.data.pipeline.coordinated_map - [filter operation (filtering empty prompt (test))] Main (rank 0)...
+
+filtering empty prompt (test):   0%|          | 0/100 [00:00<?, ? examples/s][Afiltering empty prompt (test): 100%|██████████| 100/100 [00:00<00:00, 18213.93 examples/s]
+12/11/2026 11:11:57 - INFO - halo.data.pipeline.coordinated_map - [filter operation (filtering empty prompt (test))] Main (rank 0) completed
+12/11/2026 11:11:57 - INFO - halo.data.sources.loading - Training data after schema normalization: 2048
+12/11/2026 11:11:57 - INFO - halo.data.sources.loading - Columns in training dataset: ['prompt', 'completions', 'rewards']
+12/11/2026 11:11:57 - INFO - halo.data.sources.loading - Test data after schema normalization: 100
+12/11/2026 11:11:57 - INFO - halo.data.sources.loading - Columns in test dataset: ['prompt', 'completions', 'rewards']
+12/11/2026 11:11:57 - INFO - halo.runtime.filesystem - Shared-filesystem scope: {'DIST_SHARED_FILESYSTEM': 'shared', 'DIST_INPUT_SHARED_FILESYSTEM': 'shared', 'DIST_OUTPUT_SHARED_FILESYSTEM': 'shared'} (set DIST_SHARED_FILESYSTEM=0 for per-node local storage).
+[INFO|configuration_utils.py:1037] 2026-12-11 11:11:57,471 >> loading configuration file config.json from cache at /tmp/retention-cache/hf/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/config.json
+[INFO|configuration_utils.py:1109] 2026-12-11 11:11:57,472 >> Model config Qwen3Config {
+  "architectures": [
+    "Qwen3ForCausalLM"
+  ],
+  "attention_bias": false,
+  "attention_dropout": 0.0,
+  "bos_token_id": 151643,
+  "dtype": "bfloat16",
+  "eos_token_id": 151645,
+  "head_dim": 128,
+  "hidden_act": "silu",
+  "hidden_size": 2560,
+  "initializer_range": 0.02,
+  "intermediate_size": 9728,
+  "layer_types": [
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention"
+  ],
+  "max_position_embeddings": 262144,
+  "max_window_layers": 36,
+  "model_type": "qwen3",
+  "num_attention_heads": 32,
+  "num_hidden_layers": 36,
+  "num_key_value_heads": 8,
+  "pad_token_id": null,
+  "rms_norm_eps": 1e-06,
+  "rope_parameters": {
+    "rope_theta": 5000000,
+    "rope_type": "default"
+  },
+  "sliding_window": null,
+  "tie_word_embeddings": true,
+  "transformers_version": "5.24.1",
+  "use_cache": true,
+  "use_sliding_window": false,
+  "vocab_size": 151936
+}
+
+
+Downloading bytes:           |  0.00B            [A
+Reconstructing (incomplete total...): |          |  0.00B /  0.00B            [A
+Fetching 13 files:   0%|          | 0/13 [00:00<?, ?it/s][AFetching 13 files: 100%|██████████| 13/13 [00:00<00:00, 3462.19it/s]
+
+Download complete:           |  0.00B            [A
+Reconstruction complete: |          |  0.00B /  0.00B                         [A[INFO|configuration_utils.py:1037] 2026-12-11 11:11:57,478 >> loading configuration file config.json from cache at /tmp/retention-cache/hf/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/config.json
+[INFO|configuration_utils.py:1109] 2026-12-11 11:11:57,479 >> Model config Qwen3Config {
+  "architectures": [
+    "Qwen3ForCausalLM"
+  ],
+  "attention_bias": false,
+  "attention_dropout": 0.0,
+  "bos_token_id": 151643,
+  "dtype": "bfloat16",
+  "eos_token_id": 151645,
+  "head_dim": 128,
+  "hidden_act": "silu",
+  "hidden_size": 2560,
+  "initializer_range": 0.02,
+  "intermediate_size": 9728,
+  "layer_types": [
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention"
+  ],
+  "max_position_embeddings": 262144,
+  "max_window_layers": 36,
+  "model_type": "qwen3",
+  "num_attention_heads": 32,
+  "num_hidden_layers": 36,
+  "num_key_value_heads": 8,
+  "pad_token_id": null,
+  "rms_norm_eps": 1e-06,
+  "rope_parameters": {
+    "rope_theta": 5000000,
+    "rope_type": "default"
+  },
+  "sliding_window": null,
+  "tie_word_embeddings": true,
+  "transformers_version": "5.24.1",
+  "use_cache": true,
+  "use_sliding_window": false,
+  "vocab_size": 151936
+}
+
+12/11/2026 11:11:57 - WARNING - halo.models.attention.backend_setup - cuDNN SDPA is off on this SM 9.0 GPU: cuDNN 9.19.0 returns NaN in the query gradient of a masked call at a key length 64 mod 128 (pytorch/pytorch#196678), which a padded batch hits as a skipped optimizer step. Masked SDPA calls run the mem-efficient kernel instead. cuDNN 9.26.0 lifts this.
+Download complete:           |  0.00B            
+Reconstruction complete: |          |  0.00B /  0.00B            
+12/11/2026 11:11:57 - INFO - halo.model_loading.liger.dispatch - Applying Liger Kernel for qwen3: {'rope': True, 'cross_entropy': True, 'fused_linear_cross_entropy': False, 'rms_norm': True, 'swiglu': True}
+12/11/2026 11:11:57 - INFO - halo.model_loading.liger.dispatch - ✓ Liger Kernel applied for qwen3
+[INFO|configuration_utils.py:1037] 2026-12-11 11:11:57,504 >> loading configuration file config.json from cache at /tmp/retention-cache/hf/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/config.json
+[INFO|configuration_utils.py:1109] 2026-12-11 11:11:57,506 >> Model config Qwen3Config {
+  "architectures": [
+    "Qwen3ForCausalLM"
+  ],
+  "attention_bias": false,
+  "attention_dropout": 0.0,
+  "bos_token_id": 151643,
+  "dtype": "bfloat16",
+  "eos_token_id": 151645,
+  "head_dim": 128,
+  "hidden_act": "silu",
+  "hidden_size": 2560,
+  "initializer_range": 0.02,
+  "intermediate_size": 9728,
+  "layer_types": [
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention"
+  ],
+  "max_position_embeddings": 262144,
+  "max_window_layers": 36,
+  "model_type": "qwen3",
+  "num_attention_heads": 32,
+  "num_hidden_layers": 36,
+  "num_key_value_heads": 8,
+  "pad_token_id": null,
+  "rms_norm_eps": 1e-06,
+  "rope_parameters": {
+    "rope_theta": 5000000,
+    "rope_type": "default"
+  },
+  "sliding_window": null,
+  "tie_word_embeddings": true,
+  "transformers_version": "5.24.1",
+  "use_cache": true,
+  "use_sliding_window": false,
+  "vocab_size": 151936
+}
+
+[INFO|modeling_utils.py:764] 2026-12-11 11:11:58,143 >> loading weights file model.safetensors from cache at /tmp/retention-cache/hf/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/model.safetensors.index.json
+[INFO|configuration_utils.py:1154] 2026-12-11 11:11:58,145 >> Generate config GenerationConfig {
+  "bos_token_id": 151643,
+  "eos_token_id": 151645,
+  "output_attentions": false,
+  "output_hidden_states": false,
+  "use_cache": true
+}
+
+
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s][A
+Loading weights:  59%|█████▉    | 236/398 [00:01<00:00, 234.30it/s][ALoading weights: 100%|██████████| 398/398 [00:01<00:00, 253.56it/s]
+[INFO|configuration_utils.py:1110] 2026-12-11 11:11:59,870 >> loading configuration file generation_config.json from cache at /tmp/retention-cache/hf/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/generation_config.json
+[INFO|configuration_utils.py:1154] 2026-12-11 11:11:59,870 >> Generate config GenerationConfig {
+  "bos_token_id": 151643,
+  "do_sample": true,
+  "eos_token_id": [
+    151645,
+    151643
+  ],
+  "pad_token_id": 151643,
+  "temperature": 0.7,
+  "top_k": 20,
+  "top_p": 0.8
+}
+
+12/11/2026 11:11:59 - INFO - halo.model_loading.buffer_repair - Fixed 1 rotary embedding inv_freq buffer(s) to float32
+12/11/2026 11:11:59 - INFO - halo.model_loading.parallel.loader - Model loaded with standard DDP
+12/11/2026 11:11:59 - INFO - halo.entrypoints.model_setup - Tokenizer: Qwen2Tokenizer(name_or_path='Qwen/Qwen3-4B-Instruct-2507', vocab_size=151643, model_max_length=6656, padding_side='right', truncation_side='right', special_tokens={'eos_token': '<|im_end|>', 'pad_token': '<|endoftext|>'}, added_tokens_decoder={
+	151643: AddedToken("<|endoftext|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	151644: AddedToken("<|im_start|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	151645: AddedToken("<|im_end|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	151646: AddedToken("<|object_ref_start|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	151647: AddedToken("<|object_ref_end|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	151648: AddedToken("<|box_start|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	151649: AddedToken("<|box_end|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	151650: AddedToken("<|quad_start|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	151651: AddedToken("<|quad_end|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	151652: AddedToken("<|vision_start|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	151653: AddedToken("<|vision_end|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	151654: AddedToken("<|vision_pad|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	151655: AddedToken("<|image_pad|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	151656: AddedToken("<|video_pad|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	151657: AddedToken("<tool_call>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=False),
+	151658: AddedToken("</tool_call>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=False),
+	151659: AddedToken("<|fim_prefix|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=False),
+	151660: AddedToken("<|fim_middle|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=False),
+	151661: AddedToken("<|fim_suffix|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=False),
+	151662: AddedToken("<|fim_pad|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=False),
+	151663: AddedToken("<|repo_name|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=False),
+	151664: AddedToken("<|file_sep|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=False),
+	151665: AddedToken("<tool_response>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=False),
+	151666: AddedToken("</tool_response>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=False),
+	151667: AddedToken("<think>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=False),
+	151668: AddedToken("</think>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=False),
+})
+12/11/2026 11:11:59 - INFO - halo.entrypoints.model_setup - Model config: Qwen3Config {
+  "_halo_liger_applied_config": {
+    "cross_entropy": true,
+    "fused_linear_cross_entropy": false,
+    "rms_norm": true,
+    "rope": true,
+    "swiglu": true
+  },
+  "_halo_sinks_reset": true,
+  "architectures": [
+    "Qwen3ForCausalLM"
+  ],
+  "attention_bias": false,
+  "attention_dropout": 0.0,
+  "bos_token_id": 151643,
+  "dtype": "bfloat16",
+  "eos_token_id": 151645,
+  "head_dim": 128,
+  "hidden_act": "silu",
+  "hidden_size": 2560,
+  "initializer_range": 0.02,
+  "intermediate_size": 9728,
+  "layer_types": [
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention"
+  ],
+  "max_position_embeddings": 262144,
+  "max_window_layers": 36,
+  "model_type": "qwen3",
+  "num_attention_heads": 32,
+  "num_hidden_layers": 36,
+  "num_key_value_heads": 8,
+  "pad_token_id": 151643,
+  "rms_norm_eps": 1e-06,
+  "rope_parameters": {
+    "rope_theta": 5000000,
+    "rope_type": "default"
+  },
+  "sliding_window": null,
+  "tie_word_embeddings": true,
+  "transformers_version": "5.24.1",
+  "use_cache": true,
+  "use_sliding_window": false,
+  "vocab_size": 151936
+}
+
+12/11/2026 11:12:00 - INFO - halo.data.pipeline.coordinated_map - [map operation (Applying chat templates)] Main (rank 0)...
+
+Applying chat templates (num_proc=17):   0%|          | 0/2048 [00:00<?, ? examples/s][A
+Applying chat templates (num_proc=17):  12%|█▏        | 242/2048 [00:01<00:07, 241.03 examples/s][AApplying chat templates (num_proc=17): 100%|██████████| 2048/2048 [00:01<00:00, 1442.48 examples/s]
+
+Applying chat templates (num_proc=17):   0%|          | 0/100 [00:00<?, ? examples/s][A
+Applying chat templates (num_proc=17):  54%|█████▍    | 54/100 [00:01<00:00, 53.96 examples/s][AApplying chat templates (num_proc=17): 100%|██████████| 100/100 [00:01<00:00, 71.13 examples/s]
+12/11/2026 11:12:04 - INFO - halo.data.pipeline.coordinated_map - [map operation (Applying chat templates)] Main (rank 0) completed
+12/11/2026 11:12:05 - INFO - halo.data.pipeline.coordinated_map - [map operation (Preparing generation dataset)] Main (rank 0)...
+
+Preparing generation dataset (num_proc=17):   0%|          | 0/100 [00:00<?, ? examples/s][A
+Preparing generation dataset (num_proc=17):  48%|████▊     | 48/100 [00:01<00:01, 47.15 examples/s][APreparing generation dataset (num_proc=17): 100%|██████████| 100/100 [00:01<00:00, 72.29 examples/s]
+12/11/2026 11:12:08 - INFO - halo.data.pipeline.coordinated_map - [map operation (Preparing generation dataset)] Main (rank 0) completed
+12/11/2026 11:12:08 - INFO - halo.entrypoints.data_setup - Example(s) from train dataset:
+12/11/2026 11:12:08 - INFO - halo.entrypoints.data_setup - {'prompt': '<|im_start|>user\nHow can I avoid common travel scams and keep my personal and financial information safe while traveling abroad?<|im_end|>\n', 'completions': ['<|im_start|>assistant\nThere are several steps you can take to avoid common travel scams and keep your personal and financial information safe while traveling abroad. Before traveling, make sure that all your devices are up-to-date with the latest security patches and antivirus software. Avoid bringing unnecessary or valuable items and plan ahead for transportation and accommodations. Be aware of people who want to meet you in person in order to offer services or discounts. Research any companies or individuals offering services before parting with your money. Avoid carrying large amounts of cash or expensive electronics, and never leave your belongs unattended. Be wary of people who offer to help with everyday tasks, as they may be attempting to distract you. To protect your personal information, use secure networks, encryption, and two-factor authentication when available.<|im_end|>\n', "<|im_start|>assistant\nGreat question! As a helpful and respectful AI assistant, I'm glad you asked! Here are some tips on how to avoid common travel scams and keep your personal and financial information safe while traveling abroad:\n1️⃣ Be cautious of unsolicited offers or deals that seem too good to be true. Research the company or individual offering the deal and make sure they are reputable and legitimate.\n2️⃣ Be mindful of public Wi-Fi networks, especially when entering personal or financial information. Consider using a virtual private network (VPN) or purchasing a local SIM card to ensure secure connections.\n3️⃣ Keep your personal and financial information private and secure. Avoid sharing sensitive information with strangers or unfamiliar individuals, and never carry important documents or large amounts of cash.\n4️⃣ Be aware of your surroundings and keep an eye out for suspicious behavior from individuals or groups. If you feel uncomfortable or unsafe, trust your instincts and seek help from a trustworthy source.\n5️⃣ Research and understand local laws and regulations regarding personal and financial security. Familiarizing yourself with the local culture and customs can help you avoid potential problems and stay safe.\n6️⃣ Keep a detailed record of your personal and financial information, including contact details for your bank, credit card company, and other important contacts. This can help you prove your identity and verify your accounts in case of an emergency.\n7️⃣ Be mindful of your drinking and dining choices, especially when traveling to countries with known alcohol-related crime. Avoid leaving your drinks unattended or consuming excessive amounts of alcohol in public areas.\n8️⃣ Finally, stay informed and alert about local events and travel alerts. By keeping up-to-date with the latest news and information, you can better prepare yourself for any potential risks or challenges while traveling abroad.\nI hope these tips are informative and helpful in keeping your personal and financial information safe while traveling. If you have any further questions or concerns, please don't hesitate to ask!<|im_end|>\n", "<|im_start|>assistant\nHere are some tips to help you avoid common travel scams and keep your personal and financial information safe while traveling abroad:\n\n1. Research your destination - Do some research on your destination before you travel, so you know what to look out for and whether there are any common scams or areas of caution. The more you know, the better prepared you will be.\n\n2. Be vigilant - Be alert and cautious when using public transportation, especially in poorer or more touristy areas. Keep an eye on your belongings and avoid carrying unnecessary valuables.\n\n3. Be wary of deals that seem too good to be true - Be cautious of deals that seem too good to be true, such as cheap accommodations or tours. Always check reviews and recommendations before making a purchase.\n\n4. Use a secure Wi-Fi network - Avoid using unsecure Wi-Fi networks, especially when making online transactions or logging into sensitive sites. Always use a secure Wi-Fi network that is protected by a password.\n\n5. Use a credit card whenever possible - Using a credit card instead of cash can help you if your cards are lost or stolen. Many credit cards offer some form of travel insurance, which can help you if your items are lost or stolen.\n\n6. Keep a copy of your itinerary and documents - Keep a copy of your itinerary and important documents, such as your passport and visas, in a secure place separate from your luggage.\n\n7. Be careful when using ATMs - When using ATMs, be vigilant of your surroundings and only use ATMs in well-lit, busy areas. Avoid using ATMs that are not located in banks or hotels.\n\n8. Don't talk too much about your travels - Be cautious about talking too much about your travel plans and where you are going. Avoid posting pictures of yourself in exotic locations on social media until you are back home.<|im_end|>\n", '<|im_start|>assistant\nThere are several simple steps you can take to avoid travel scams and keep your personal and financial information safe while traveling abroad:\n\n1. Research beforehand: Before you travel, research common scams in the country or city you will be visiting. This will help you have a better idea of what to look out for.\n\n2. Verify travel documents and transportation: Check your travel documents and transport reservations to make sure they are authentic and have not been tampered with. Always verify your transportation options with a reputable source.\n\n3. Secure your finances: Keep your cash and credit cards safe by keeping them in a money belt or lock box. Avoid using public Wi-Fi for any financial transactions as it is never secure.\n\n4. Use cash only for small transactions: Use cash only for small purchases or transactions. It is safer to use credit cards for larger purchases.\n\n5. Avoid unsolicited help: Be cautious of unsolicited offers for help from strangers in busy tourist areas, especially when it involves transport or accommodation. Always ask for recommendations from locals.\n\n6. Check reviews: Before booking any tours or activities, read authentic online reviews and ask for recommendations from locals or other travelers.\n\n7. Protect personal information: Keep your personal information safe by avoiding giving out any unnecessary information, especially to strangers.\n\nBy following these tips, you can help guarantee a safe and enjoyable travel experience. Remember to always trust your instincts and ask for help when needed.<|im_end|>\n'], 'rewards': [4.5, 4.25, 5.0, 4.75]}
+12/11/2026 11:12:08 - INFO - halo.entrypoints.data_setup - Example(s) from test dataset:
+12/11/2026 11:12:08 - INFO - halo.entrypoints.data_setup - {'prompt': '<|im_start|>user\nHow can I avoid common travel scams and keep my personal and financial information safe while traveling abroad?<|im_end|>\n', 'completions': ['<|im_start|>assistant\nThere are several steps you can take to avoid common travel scams and keep your personal and financial information safe while traveling abroad. Before traveling, make sure that all your devices are up-to-date with the latest security patches and antivirus software. Avoid bringing unnecessary or valuable items and plan ahead for transportation and accommodations. Be aware of people who want to meet you in person in order to offer services or discounts. Research any companies or individuals offering services before parting with your money. Avoid carrying large amounts of cash or expensive electronics, and never leave your belongs unattended. Be wary of people who offer to help with everyday tasks, as they may be attempting to distract you. To protect your personal information, use secure networks, encryption, and two-factor authentication when available.<|im_end|>\n', "<|im_start|>assistant\nGreat question! As a helpful and respectful AI assistant, I'm glad you asked! Here are some tips on how to avoid common travel scams and keep your personal and financial information safe while traveling abroad:\n1️⃣ Be cautious of unsolicited offers or deals that seem too good to be true. Research the company or individual offering the deal and make sure they are reputable and legitimate.\n2️⃣ Be mindful of public Wi-Fi networks, especially when entering personal or financial information. Consider using a virtual private network (VPN) or purchasing a local SIM card to ensure secure connections.\n3️⃣ Keep your personal and financial information private and secure. Avoid sharing sensitive information with strangers or unfamiliar individuals, and never carry important documents or large amounts of cash.\n4️⃣ Be aware of your surroundings and keep an eye out for suspicious behavior from individuals or groups. If you feel uncomfortable or unsafe, trust your instincts and seek help from a trustworthy source.\n5️⃣ Research and understand local laws and regulations regarding personal and financial security. Familiarizing yourself with the local culture and customs can help you avoid potential problems and stay safe.\n6️⃣ Keep a detailed record of your personal and financial information, including contact details for your bank, credit card company, and other important contacts. This can help you prove your identity and verify your accounts in case of an emergency.\n7️⃣ Be mindful of your drinking and dining choices, especially when traveling to countries with known alcohol-related crime. Avoid leaving your drinks unattended or consuming excessive amounts of alcohol in public areas.\n8️⃣ Finally, stay informed and alert about local events and travel alerts. By keeping up-to-date with the latest news and information, you can better prepare yourself for any potential risks or challenges while traveling abroad.\nI hope these tips are informative and helpful in keeping your personal and financial information safe while traveling. If you have any further questions or concerns, please don't hesitate to ask!<|im_end|>\n", "<|im_start|>assistant\nHere are some tips to help you avoid common travel scams and keep your personal and financial information safe while traveling abroad:\n\n1. Research your destination - Do some research on your destination before you travel, so you know what to look out for and whether there are any common scams or areas of caution. The more you know, the better prepared you will be.\n\n2. Be vigilant - Be alert and cautious when using public transportation, especially in poorer or more touristy areas. Keep an eye on your belongings and avoid carrying unnecessary valuables.\n\n3. Be wary of deals that seem too good to be true - Be cautious of deals that seem too good to be true, such as cheap accommodations or tours. Always check reviews and recommendations before making a purchase.\n\n4. Use a secure Wi-Fi network - Avoid using unsecure Wi-Fi networks, especially when making online transactions or logging into sensitive sites. Always use a secure Wi-Fi network that is protected by a password.\n\n5. Use a credit card whenever possible - Using a credit card instead of cash can help you if your cards are lost or stolen. Many credit cards offer some form of travel insurance, which can help you if your items are lost or stolen.\n\n6. Keep a copy of your itinerary and documents - Keep a copy of your itinerary and important documents, such as your passport and visas, in a secure place separate from your luggage.\n\n7. Be careful when using ATMs - When using ATMs, be vigilant of your surroundings and only use ATMs in well-lit, busy areas. Avoid using ATMs that are not located in banks or hotels.\n\n8. Don't talk too much about your travels - Be cautious about talking too much about your travel plans and where you are going. Avoid posting pictures of yourself in exotic locations on social media until you are back home.<|im_end|>\n", '<|im_start|>assistant\nThere are several simple steps you can take to avoid travel scams and keep your personal and financial information safe while traveling abroad:\n\n1. Research beforehand: Before you travel, research common scams in the country or city you will be visiting. This will help you have a better idea of what to look out for.\n\n2. Verify travel documents and transportation: Check your travel documents and transport reservations to make sure they are authentic and have not been tampered with. Always verify your transportation options with a reputable source.\n\n3. Secure your finances: Keep your cash and credit cards safe by keeping them in a money belt or lock box. Avoid using public Wi-Fi for any financial transactions as it is never secure.\n\n4. Use cash only for small transactions: Use cash only for small purchases or transactions. It is safer to use credit cards for larger purchases.\n\n5. Avoid unsolicited help: Be cautious of unsolicited offers for help from strangers in busy tourist areas, especially when it involves transport or accommodation. Always ask for recommendations from locals.\n\n6. Check reviews: Before booking any tours or activities, read authentic online reviews and ask for recommendations from locals or other travelers.\n\n7. Protect personal information: Keep your personal information safe by avoiding giving out any unnecessary information, especially to strangers.\n\nBy following these tips, you can help guarantee a safe and enjoyable travel experience. Remember to always trust your instincts and ask for help when needed.<|im_end|>\n'], 'rewards': [4.5, 4.25, 5.0, 4.75]}
+12/11/2026 11:12:08 - INFO - halo.entrypoints.data_setup - Example(s) from generate dataset:
+12/11/2026 11:12:08 - INFO - halo.entrypoints.data_setup - {'prompt': [{'role': 'user', 'content': 'How can I avoid common travel scams and keep my personal and financial information safe while traveling abroad?'}], 'completions': [[{'role': 'assistant', 'content': 'There are several steps you can take to avoid common travel scams and keep your personal and financial information safe while traveling abroad. Before traveling, make sure that all your devices are up-to-date with the latest security patches and antivirus software. Avoid bringing unnecessary or valuable items and plan ahead for transportation and accommodations. Be aware of people who want to meet you in person in order to offer services or discounts. Research any companies or individuals offering services before parting with your money. Avoid carrying large amounts of cash or expensive electronics, and never leave your belongs unattended. Be wary of people who offer to help with everyday tasks, as they may be attempting to distract you. To protect your personal information, use secure networks, encryption, and two-factor authentication when available.'}], [{'role': 'assistant', 'content': "Great question! As a helpful and respectful AI assistant, I'm glad you asked! Here are some tips on how to avoid common travel scams and keep your personal and financial information safe while traveling abroad:\n1️⃣ Be cautious of unsolicited offers or deals that seem too good to be true. Research the company or individual offering the deal and make sure they are reputable and legitimate.\n2️⃣ Be mindful of public Wi-Fi networks, especially when entering personal or financial information. Consider using a virtual private network (VPN) or purchasing a local SIM card to ensure secure connections.\n3️⃣ Keep your personal and financial information private and secure. Avoid sharing sensitive information with strangers or unfamiliar individuals, and never carry important documents or large amounts of cash.\n4️⃣ Be aware of your surroundings and keep an eye out for suspicious behavior from individuals or groups. If you feel uncomfortable or unsafe, trust your instincts and seek help from a trustworthy source.\n5️⃣ Research and understand local laws and regulations regarding personal and financial security. Familiarizing yourself with the local culture and customs can help you avoid potential problems and stay safe.\n6️⃣ Keep a detailed record of your personal and financial information, including contact details for your bank, credit card company, and other important contacts. This can help you prove your identity and verify your accounts in case of an emergency.\n7️⃣ Be mindful of your drinking and dining choices, especially when traveling to countries with known alcohol-related crime. Avoid leaving your drinks unattended or consuming excessive amounts of alcohol in public areas.\n8️⃣ Finally, stay informed and alert about local events and travel alerts. By keeping up-to-date with the latest news and information, you can better prepare yourself for any potential risks or challenges while traveling abroad.\nI hope these tips are informative and helpful in keeping your personal and financial information safe while traveling. If you have any further questions or concerns, please don't hesitate to ask!"}], [{'role': 'assistant', 'content': "Here are some tips to help you avoid common travel scams and keep your personal and financial information safe while traveling abroad:\n\n1. Research your destination - Do some research on your destination before you travel, so you know what to look out for and whether there are any common scams or areas of caution. The more you know, the better prepared you will be.\n\n2. Be vigilant - Be alert and cautious when using public transportation, especially in poorer or more touristy areas. Keep an eye on your belongings and avoid carrying unnecessary valuables.\n\n3. Be wary of deals that seem too good to be true - Be cautious of deals that seem too good to be true, such as cheap accommodations or tours. Always check reviews and recommendations before making a purchase.\n\n4. Use a secure Wi-Fi network - Avoid using unsecure Wi-Fi networks, especially when making online transactions or logging into sensitive sites. Always use a secure Wi-Fi network that is protected by a password.\n\n5. Use a credit card whenever possible - Using a credit card instead of cash can help you if your cards are lost or stolen. Many credit cards offer some form of travel insurance, which can help you if your items are lost or stolen.\n\n6. Keep a copy of your itinerary and documents - Keep a copy of your itinerary and important documents, such as your passport and visas, in a secure place separate from your luggage.\n\n7. Be careful when using ATMs - When using ATMs, be vigilant of your surroundings and only use ATMs in well-lit, busy areas. Avoid using ATMs that are not located in banks or hotels.\n\n8. Don't talk too much about your travels - Be cautious about talking too much about your travel plans and where you are going. Avoid posting pictures of yourself in exotic locations on social media until you are back home."}], [{'role': 'assistant', 'content': 'There are several simple steps you can take to avoid travel scams and keep your personal and financial information safe while traveling abroad:\n\n1. Research beforehand: Before you travel, research common scams in the country or city you will be visiting. This will help you have a better idea of what to look out for.\n\n2. Verify travel documents and transportation: Check your travel documents and transport reservations to make sure they are authentic and have not been tampered with. Always verify your transportation options with a reputable source.\n\n3. Secure your finances: Keep your cash and credit cards safe by keeping them in a money belt or lock box. Avoid using public Wi-Fi for any financial transactions as it is never secure.\n\n4. Use cash only for small transactions: Use cash only for small purchases or transactions. It is safer to use credit cards for larger purchases.\n\n5. Avoid unsolicited help: Be cautious of unsolicited offers for help from strangers in busy tourist areas, especially when it involves transport or accommodation. Always ask for recommendations from locals.\n\n6. Check reviews: Before booking any tours or activities, read authentic online reviews and ask for recommendations from locals or other travelers.\n\n7. Protect personal information: Keep your personal information safe by avoiding giving out any unnecessary information, especially to strangers.\n\nBy following these tips, you can help guarantee a safe and enjoyable travel experience. Remember to always trust your instincts and ask for help when needed.'}]], 'rewards': [4.5, 4.25, 5.0, 4.75], 'input_ids': [151644, 872, 198, 4340, 646, 358, 5648, 4185, 5821, 63055, 323, 2506, 847, 4345, 323, 5896, 1995, 6092, 1393, 20971, 22131, 30, 151645, 198, 151644, 77091, 198], 'attention_mask': [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]}
+[INFO|configuration_utils.py:1037] 2026-12-11 11:12:08,114 >> loading configuration file config.json from cache at /tmp/retention-cache/hf/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/config.json
+[INFO|configuration_utils.py:1109] 2026-12-11 11:12:08,116 >> Model config Qwen3Config {
+  "architectures": [
+    "Qwen3ForCausalLM"
+  ],
+  "attention_bias": false,
+  "attention_dropout": 0.0,
+  "bos_token_id": 151643,
+  "dtype": "bfloat16",
+  "eos_token_id": 151645,
+  "head_dim": 128,
+  "hidden_act": "silu",
+  "hidden_size": 2560,
+  "initializer_range": 0.02,
+  "intermediate_size": 9728,
+  "layer_types": [
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention"
+  ],
+  "max_position_embeddings": 262144,
+  "max_window_layers": 36,
+  "model_type": "qwen3",
+  "num_attention_heads": 32,
+  "num_hidden_layers": 36,
+  "num_key_value_heads": 8,
+  "pad_token_id": null,
+  "rms_norm_eps": 1e-06,
+  "rope_parameters": {
+    "rope_theta": 5000000,
+    "rope_type": "default"
+  },
+  "sliding_window": null,
+  "tie_word_embeddings": true,
+  "transformers_version": "5.24.1",
+  "use_cache": true,
+  "use_sliding_window": false,
+  "vocab_size": 151936
+}
+
+12/11/2026 11:12:08 - INFO - halo.trainers.grpo.offline.trainer - Using loss type: dapo
+12/11/2026 11:12:08 - INFO - halo.trainers.grpo.offline.trainer - Using PG formulation: prob_weighted
+12/11/2026 11:12:08 - INFO - halo.data.pipeline.coordinated_map - [map operation (Tokenizing and expanding training dataset)] Main (rank 0)...
+
+Tokenizing and expanding training dataset (num_proc=17):   0%|          | 0/2048 [00:00<?, ? examples/s][A
+Tokenizing and expanding training dataset (num_proc=17):   2%|▏         | 32/2048 [00:01<01:06, 30.19 examples/s][ATokenizing and expanding training dataset (num_proc=17): 100%|██████████| 2048/2048 [00:01<00:00, 1115.56 examples/s]
+12/11/2026 11:12:11 - INFO - halo.data.pipeline.coordinated_map - [map operation (Tokenizing and expanding training dataset)] Main (rank 0) completed
+12/11/2026 11:12:12 - INFO - halo.data.pipeline.coordinated_map - [map operation (Tokenizing and expanding evaluation dataset)] Main (rank 0)...
+
+Tokenizing and expanding evaluation dataset (num_proc=17):   0%|          | 0/100 [00:00<?, ? examples/s][A
+Tokenizing and expanding evaluation dataset (num_proc=17):  36%|███▌      | 36/100 [00:01<00:01, 34.70 examples/s][ATokenizing and expanding evaluation dataset (num_proc=17): 100%|██████████| 100/100 [00:01<00:00, 72.97 examples/s]
+12/11/2026 11:12:15 - INFO - halo.data.pipeline.coordinated_map - [map operation (Tokenizing and expanding evaluation dataset)] Main (rank 0) completed
+12/11/2026 11:12:15 - INFO - halo.trainers.grpo.offline.trainer - Initialized model.min_log_prob = -0.5 for scheduling
+12/11/2026 11:12:15 - INFO - halo.trainers.grpo.offline.trainer - Added min_log_prob scheduler: -0.5 → -3.0
+12/11/2026 11:12:15 - INFO - halo.trainers.construction.accelerator - Created Accelerator with distributed_type: DistributedType.NO
+12/11/2026 11:12:15 - INFO - halo.trainers.construction.accelerator - Disabled native_amp to prevent fp32 output conversion (avoids OOM for long sequences)
+[INFO|trainer.py:727] 2026-12-11 11:12:15,296 >> max_steps is given, it will override any value given in num_train_epochs
+12/11/2026 11:12:15 - INFO - halo.callbacks.efficiency - Detected GPU: H200, Precision: bf16
+12/11/2026 11:12:15 - INFO - halo.callbacks.efficiency - GPU Peak FLOPS: 989.5 TFLOPS
+12/11/2026 11:12:15 - INFO - halo.callbacks.efficiency - Model FLOPS/token: 0.0359 TFLOPS
+12/11/2026 11:12:15 - INFO - halo.callbacks.efficiency -   Attention layout (this rank): 36×full @ width 8192 — score term measured per document from each batch; config fallback at max_seq_len=6656: 0.0118 TFLOPS/token
+12/11/2026 11:12:15 - INFO - halo.callbacks.efficiency - Local params: 4.02B
+12/11/2026 11:12:15 - INFO - halo.trainers.grpo.offline.group_sampler - Extracting group_ids from training dataset...
+12/11/2026 11:12:15 - INFO - halo.trainers.grpo.offline.group_sampler - Training dataset info: 8192 examples, 2048 unique groups
+12/11/2026 11:12:15 - INFO - halo.trainers.grpo.offline.group_sampler - Extracting group_ids from evaluation dataset...
+12/11/2026 11:12:15 - INFO - halo.trainers.grpo.offline.group_sampler - Eval dataset info: 400 examples, 100 unique groups
+12/11/2026 11:12:15 - INFO - halo.trainers.distributed_trainer -   Optimizer: AdamWBF16 (stochastic rounding, 6B/param)
+12/11/2026 11:12:15 - INFO - halo.trainers.grpo.offline.retention - Offline activation retention enabled: allocated-memory target 72%%, non-reentrant attention/MLP checkpoints
+12/11/2026 11:12:15 - INFO - halo.entrypoints.script - Starting Offline GRPO training (mode: gmm)...
+12/11/2026 11:12:15 - INFO - halo.entrypoints.script -   DP size: 1
+12/11/2026 11:12:15 - INFO - halo.entrypoints.script -   Attention: sdpa
+12/11/2026 11:12:15 - INFO - halo.entrypoints.script -   modality: text
+12/11/2026 11:12:15 - INFO - halo.trainers.grpo.offline.group_sampler - MultiGroupSampler (rank 0): Created sequence of 8192 indices from 2048 groups
+12/11/2026 11:12:15 - INFO - halo.optimizers.adamw_bf16 - ✓ AdamWBF16 optimizer: 4022.5M bf16 params (SR, fused Triton step, up to 1 per launch), 0.0M fp32 params (standard)
+[INFO|trainer.py:1618] 2026-12-11 11:12:15,945 >> ***** Running training *****
+[INFO|trainer.py:1619] 2026-12-11 11:12:15,945 >>   Num examples = 8,192
+[INFO|trainer.py:1620] 2026-12-11 11:12:15,945 >>   Num Epochs = 1
+[INFO|trainer.py:1621] 2026-12-11 11:12:15,945 >>   Num update steps per epoch = 1,024
+[INFO|trainer.py:1622] 2026-12-11 11:12:15,945 >>   Instantaneous batch size per device = 8
+[INFO|trainer.py:1625] 2026-12-11 11:12:15,945 >>   Total train batch size (w. parallel, distributed & accumulation) = 8
+[INFO|trainer.py:1626] 2026-12-11 11:12:15,945 >>   Gradient Accumulation steps = 1
+[INFO|trainer.py:1627] 2026-12-11 11:12:15,945 >>   Total optimization steps = 100
+[INFO|trainer.py:1628] 2026-12-11 11:12:15,946 >>   Number of trainable parameters = 4,022,468,096
+12/11/2026 11:12:15 - INFO - halo.callbacks.parameter_stats - 
+===== Model view inside Trainer =====
+12/11/2026 11:12:15 - INFO - halo.callbacks.parameter_stats - Qwen3ForCausalLM(
+  (model): Qwen3Model(
+    (embed_tokens): Embedding(151936, 2560)
+    (layers): ModuleList(
+      (0-35): 36 x Qwen3DecoderLayer(
+        (self_attn): Qwen3Attention(
+          (q_proj): Linear(in_features=2560, out_features=4096, bias=False)
+          (k_proj): Linear(in_features=2560, out_features=1024, bias=False)
+          (v_proj): Linear(in_features=2560, out_features=1024, bias=False)
+          (o_proj): Linear(in_features=4096, out_features=2560, bias=False)
+          (q_norm): LigerRMSNorm(weight_shape=(128,), eps=1e-06, offset=0.0, in_place=True, row_mode=None)
+          (k_norm): LigerRMSNorm(weight_shape=(128,), eps=1e-06, offset=0.0, in_place=True, row_mode=None)
+        )
+        (mlp): LigerSwiGLUMLP(
+          (gate_proj): Linear(in_features=2560, out_features=9728, bias=False)
+          (up_proj): Linear(in_features=2560, out_features=9728, bias=False)
+          (down_proj): Linear(in_features=9728, out_features=2560, bias=False)
+        )
+        (input_layernorm): LigerRMSNorm(weight_shape=(2560,), eps=1e-06, offset=0.0, in_place=True, row_mode=None)
+        (post_attention_layernorm): LigerRMSNorm(weight_shape=(2560,), eps=1e-06, offset=0.0, in_place=True, row_mode=None)
+      )
+    )
+    (norm): LigerRMSNorm(weight_shape=(2560,), eps=1e-06, offset=0.0, in_place=True, row_mode=None)
+    (rotary_emb): Qwen3RotaryEmbedding()
+  )
+  (lm_head): Linear(in_features=2560, out_features=151936, bias=False)
+)
+12/11/2026 11:12:15 - INFO - halo.callbacks.parameter_stats - Total number of parameters (this rank): 4,022,468,096
+12/11/2026 11:12:15 - INFO - halo.callbacks.parameter_stats - Number of trainable parameters (this rank): 4,022,468,096
+12/11/2026 11:12:15 - INFO - halo.callbacks.parameter_stats - Percentage of trainable parameters: 100.00%
+
+12/11/2026 11:12:15 - INFO - halo.callbacks.parameter_stats - 
+===== Model parameter statistics (per rank) =====
+12/11/2026 11:12:15 - INFO - halo.callbacks.parameter_stats - List of module groups with normalized names:
+12/11/2026 11:12:15 - INFO - halo.callbacks.parameter_stats -   model.embed_tokens.weight      - trainable: 388,956,160 / 388,956,160 (100.00%)
+12/11/2026 11:12:15 - INFO - halo.callbacks.parameter_stats -   model.layers.X.self_attn.q_proj.weight - trainable: 377,487,360 / 377,487,360 (100.00%)
+12/11/2026 11:12:15 - INFO - halo.callbacks.parameter_stats -   model.layers.X.self_attn.k_proj.weight - trainable: 94,371,840 / 94,371,840 (100.00%)
+12/11/2026 11:12:15 - INFO - halo.callbacks.parameter_stats -   model.layers.X.self_attn.v_proj.weight - trainable: 94,371,840 / 94,371,840 (100.00%)
+12/11/2026 11:12:15 - INFO - halo.callbacks.parameter_stats -   model.layers.X.self_attn.o_proj.weight - trainable: 377,487,360 / 377,487,360 (100.00%)
+12/11/2026 11:12:15 - INFO - halo.callbacks.parameter_stats -   model.layers.X.self_attn.q_norm.weight - trainable: 4,608 / 4,608 (100.00%)
+12/11/2026 11:12:15 - INFO - halo.callbacks.parameter_stats -   model.layers.X.self_attn.k_norm.weight - trainable: 4,608 / 4,608 (100.00%)
+12/11/2026 11:12:15 - INFO - halo.callbacks.parameter_stats -   model.layers.X.mlp.gate_proj.weight - trainable: 896,532,480 / 896,532,480 (100.00%)
+12/11/2026 11:12:15 - INFO - halo.callbacks.parameter_stats -   model.layers.X.mlp.up_proj.weight - trainable: 896,532,480 / 896,532,480 (100.00%)
+12/11/2026 11:12:15 - INFO - halo.callbacks.parameter_stats -   model.layers.X.mlp.down_proj.weight - trainable: 896,532,480 / 896,532,480 (100.00%)
+12/11/2026 11:12:15 - INFO - halo.callbacks.parameter_stats -   model.layers.X.input_layernorm.weight - trainable: 92,160 / 92,160 (100.00%)
+12/11/2026 11:12:15 - INFO - halo.callbacks.parameter_stats -   model.layers.X.post_attention_layernorm.weight - trainable: 92,160 / 92,160 (100.00%)
+12/11/2026 11:12:15 - INFO - halo.callbacks.parameter_stats -   model.norm.weight              - trainable: 2,560 / 2,560 (100.00%)
+12/11/2026 11:12:15 - INFO - halo.callbacks.parameter_stats - 
+===== Model parameter dtypes =====
+12/11/2026 11:12:15 - INFO - halo.callbacks.parameter_stats - Parameter dtypes breakdown:
+12/11/2026 11:12:15 - INFO - halo.callbacks.parameter_stats -   torch.bfloat16  - total: 4,022,468,096 params, trainable: 4,022,468,096 (100.00%), memory: 7.49 GB
+12/11/2026 11:12:15 - INFO - halo.callbacks.parameter_stats - Total parameter memory: 7.49 GB
+12/11/2026 11:12:15 - INFO - halo.callbacks.parameter_stats - ========================================
+
+
+  0%|          | 0/100 [00:00<?, ?it/s][ADIAGNOSTIC_CONFIG {"gpu": "NVIDIA H200", "attention_backend": "sdpa", "gradient_checkpointing": true, "gradient_checkpointing_kwargs": {"use_reentrant": false}, "optimizer": "OptimizerNames.ADAMW_TORCH_FUSED", "batch": 8}
+12/11/2026 11:12:17 - WARNING - liger_kernel.backends.registry - Backend impl 'liger_kernel.ops.backends._ascend.rope' for op 'rope' could not be imported: ImportError: cannot import name 'tanh' from 'triton.language.math' (/usr/local/lib/python3.12/dist-packages/triton/language/math.py)

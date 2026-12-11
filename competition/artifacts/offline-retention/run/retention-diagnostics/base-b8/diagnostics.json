@@ -1,0 +1,52 @@
+{
+  "diagnostic_only": true,
+  "timing": "CUDA elapsed intervals include launch gaps; body backward includes gradient accumulation. Statistics are reduced after the step end event. Use clean measure.json for throughput and peak VRAM.",
+  "configuration": {
+    "gpu": "NVIDIA H200",
+    "attention_backend": "sdpa",
+    "gradient_checkpointing": true,
+    "gradient_checkpointing_kwargs": {
+      "use_reentrant": false
+    },
+    "optimizer": "OptimizerNames.ADAMW_TORCH_FUSED",
+    "batch": 8
+  },
+  "all_steps": {
+    "steps": 100,
+    "valid_tokens": 303581,
+    "negative_tokens": 120723,
+    "floor_active_tokens": 32519,
+    "floor_active_pct_all_valid": 10.711803439609199,
+    "floor_active_pct_negative_valid": 26.93687201278961,
+    "mean_ms": {
+      "body_forward": 175.46501037597656,
+      "body_backward_recompute_and_gradient_accumulation": 481.6660353088379,
+      "head_forward": 6.130031051635743,
+      "head_backward": 11.496799025535584,
+      "loss_scoring_and_metrics_forward": 1.8247998809814454,
+      "loss_backward": 5.430448330640793,
+      "optimizer": 22.23450075149536,
+      "other_including_clipping": 11.751509796380997,
+      "step_cuda_elapsed": 715.9991345214844
+    }
+  },
+  "steps_6_to_100": {
+    "steps": 95,
+    "valid_tokens": 289158,
+    "negative_tokens": 114890,
+    "floor_active_tokens": 30058,
+    "floor_active_pct_all_valid": 10.395008957040787,
+    "floor_active_pct_negative_valid": 26.162416224214468,
+    "mean_ms": {
+      "body_forward": 163.3487205103824,
+      "body_backward_recompute_and_gradient_accumulation": 482.8755783884149,
+      "head_forward": 6.119005996302555,
+      "head_backward": 11.44552217282747,
+      "loss_scoring_and_metrics_forward": 1.2812118831433748,
+      "loss_backward": 5.163498109265378,
+      "optimizer": 20.42941406651547,
+      "other_including_clipping": 11.304316682564584,
+      "step_cuda_elapsed": 701.9672678094162
+    }
+  }
+}

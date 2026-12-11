@@ -54,11 +54,11 @@ base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
-  config: ""        # path of the configuration it uses, if any
+  command: "HALO_OFFLINE_RETENTION=on python scripts/benchmarks/reference/compare.py measure qwen3-4b-offline-grpo-1gpu --point 6144x8 --root /tmp/halo-reference --timeout 300"
+  config: "scripts/benchmarks/reference/configs/qwen3-4b-offline-grpo-1gpu.yaml"
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  hardware: "H200"
+  minutes: 2
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -68,18 +68,30 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
-  # Every point you measured, slowdowns included, and every point your category requires. A submission that
-  # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
-  # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
-  # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  metric: samples per second per GPU, geometric mean over the reference row's points
+  unit: samples/s/GPU
+  repeats: 3
+  seed: 42
+  baseline: 7.13
+  value: 10.0
+  conditions: 'reference row qwen3-4b-offline-grpo-1gpu (scripts/benchmarks/reference/rows.yaml), 100 steps, one discarded
+    warm-up launch per side per point, 3 interleaved repeats per side, base d18283633f241412d888c2d9a3c3858698be38bd, gain
+    1.4051 (+40.51%): the geometric mean of the speedups of the 2 points both sides fit, a point within noise counted as 1.0
+    (none). Not measured: none. Checks passed on every repeat: finite_loss, batch_digests, step1_loss, loss_mean. Peak allocated
+    GiB, base/head: seq 6k, batch 1 31.5/31.5; seq 6k, batch 8 31.6/79.7. Median seconds from launch to the end of step 1,
+    base/head: seq 6k, batch 1 40.8/40.9; seq 6k, batch 8 40.7/41.2. Median seconds from launch to the start of the measured
+    window, base/head: seq 6k, batch 1 41.7/41.9; seq 6k, batch 8 43.4/43.8. Step-1 gradient norm, the base''s median and
+    range and the head''s median, printed and not judged: seq 6k, batch 1 3.3 (3.3 to 3.3)/3.3; seq 6k, batch 8 1.4 (1.4 to
+    1.4)/1.4. The update record, printed and not judged: the fewest parameters an optimizer step ran over while they held
+    a gradient, base/head, and whether every repeat''s optimizer steps matched the first base repeat''s: seq 6k, batch 1 398/398,
+    as the first base repeat; seq 6k, batch 8 398/398, as the first base repeat.'
+  points:
+  - label: seq 6k, batch 1
+    baseline: 4.48
+    value: 7.08
+  - label: seq 6k, batch 8
+    baseline: 11.3
+    value: 14.2
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -89,12 +101,12 @@ optimization:
   # A reference row gives it (README, "Measuring an optimization").
   # You are compared with submissions of the same category. Mistral Small 4 and Nemotron have no online RL in Halo
   # yet: for them async-rl means offline RL (offline GRPO) and weight-sync means weight loading only.
-  category: ""
+  category: "other"
   # We recommend FineWeb to test on. Name the dataset and subset you measured on, and if it is not FineWeb,
   # explain why in `dataset_reason`.
-  dataset: ""
-  subset: ""
-  dataset_reason: ""
+  dataset: "openbmb/UltraFeedback"
+  subset: "2,048 groups of four distinct rated completions; ultrachat.jsonl at 40b436560ca83a8dba36114c22ab3c66e43f6d5e"
+  dataset_reason: "The unchanged offline-GRPO reference row pins this rated rollout set and its SHA-256."
   post: ""          # Optional: address of your post on X (https://x.com/<you>/status/<number>) about your
                     # optimization, with a link to your writeup. Recommended for your final submission.
 
@@ -149,15 +161,15 @@ final_review: false
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
 trajectories: []
-builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
+builds_on: ["PyTorch non-reentrant activation checkpointing; Halo decoder-layer discovery and checkpoint-forward helper"]
 writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
+artifacts: ["competition/artifacts/offline-retention"]
 agents: [{name: "Codex", model: "GPT-6"}]          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: "Isolated checkpoint-retention experiment. Candidate GPU validation is pending; result fields remain empty."           # free form: anything else the judges should know
+notes: "Measured candidate 3637a480c0f3ecd6125904ad37a91cb46bd0e9dc on one H200: all clean checks passed at both required points, three repeats per side. Optional final timing replay hit the hard stop; wider CPU suite incomplete with two additional untriaged failure markers. Private development branch; public submission pending."           # free form: anything else the judges should know
 limitations: "Dense single-GPU text full fine-tuning with non-reentrant checkpointing, beta zero, accumulation one and per-step logging. Pressure feedback is not a peak-memory guarantee."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.

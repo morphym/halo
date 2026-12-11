@@ -1,0 +1,376 @@
+{
+  "row": "qwen3-4b-offline-grpo-1gpu",
+  "model": {
+    "id": "Qwen/Qwen3-4B-Instruct-2507",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554"
+  },
+  "gpu_name": "NVIDIA H200",
+  "base_commit": "d18283633f241412d888c2d9a3c3858698be38bd",
+  "head_commit": "3637a480c0f3ecd6125904ad37a91cb46bd0e9dc",
+  "repeats": 3,
+  "steps": 100,
+  "seed": 42,
+  "data_sha256": {
+    "6144": "41fa6a12783ba30cac5276b7bb7eaa9315932d2f5ab6157a51f372f50841f5b5"
+  },
+  "kit_modified": false,
+  "head_changed_during_run": false,
+  "verdict": {
+    "gain": 1.4051348142391566,
+    "points_measured": 2,
+    "points_outside_noise": 2,
+    "points_fit_on_head_only": [],
+    "failed": [],
+    "pass": true
+  },
+  "job": "https://huggingface.co/jobs/Pawitt/6b1bd39f7e960a4a6338746f",
+  "throughput_unit": "completions/s/GPU (reference samples/s/GPU)",
+  "measurement_window": "steps 6\u2013100; median of three clean launches per side at each point",
+  "points": [
+    {
+      "key": "6144x1",
+      "base_rate": 4.483668144554369,
+      "head_rate": 7.078991850536943,
+      "speedup": 1.5788393838055834,
+      "base_peak_allocated_gib": 31.48130512237549,
+      "head_peak_allocated_gib": 31.481303215026855,
+      "base_repeats": [
+        4.483668144554369,
+        4.356997445742208,
+        4.505703811123679
+      ],
+      "head_repeats": [
+        7.078991850536943,
+        7.194870673033063,
+        6.8798058277528265
+      ],
+      "checks": {
+        "finite_loss": {
+          "pass": true,
+          "problems": []
+        },
+        "batch_digests": {
+          "pass": true,
+          "problems": []
+        },
+        "step1_loss": {
+          "head": [
+            0.8721879124641418,
+            0.8721879124641418,
+            0.8721879124641418
+          ],
+          "band": [
+            0.8634660333395004,
+            0.8809097915887832
+          ],
+          "outside": [],
+          "pass": true
+        },
+        "loss_mean": {
+          "pass": true,
+          "base_mean": 0.010196207022225415,
+          "head_mean": 0.01014116230837825,
+          "allowed": 0.0016047164260174537,
+          "outside": []
+        }
+      },
+      "printed": {
+        "update": {
+          "pass": true,
+          "problems": [],
+          "stepped_parameters": {
+            "base": 398,
+            "head": 398
+          }
+        }
+      },
+      "retention_policy": [
+        {
+          "repeat": 1,
+          "first_all_blocks_retained_step": 9,
+          "maximum_logged_forward_pressure": 0.1992,
+          "last_next_price": 1e-06
+        },
+        {
+          "repeat": 2,
+          "first_all_blocks_retained_step": 9,
+          "maximum_logged_forward_pressure": 0.1992,
+          "last_next_price": 1e-06
+        },
+        {
+          "repeat": 3,
+          "first_all_blocks_retained_step": 9,
+          "maximum_logged_forward_pressure": 0.1992,
+          "last_next_price": 1e-06
+        }
+      ]
+    },
+    {
+      "key": "6144x8",
+      "base_rate": 11.323001300794727,
+      "head_rate": 14.159880699695924,
+      "speedup": 1.2505412940915306,
+      "base_peak_allocated_gib": 31.649263381958008,
+      "head_peak_allocated_gib": 79.72913932800293,
+      "base_repeats": [
+        11.323001300794727,
+        11.343336785556225,
+        11.31621885254371
+      ],
+      "head_repeats": [
+        14.160368661620309,
+        14.144295055829605,
+        14.159880699695924
+      ],
+      "checks": {
+        "finite_loss": {
+          "pass": true,
+          "problems": []
+        },
+        "batch_digests": {
+          "pass": true,
+          "problems": []
+        },
+        "step1_loss": {
+          "head": [
+            0.11465130746364594,
+            0.11465130746364594,
+            0.11465130746364594
+          ],
+          "band": [
+            0.11350479438900947,
+            0.1157978205382824
+          ],
+          "outside": [],
+          "pass": true
+        },
+        "loss_mean": {
+          "pass": true,
+          "base_mean": -0.11816150334041238,
+          "head_mean": -0.11780797794201765,
+          "allowed": 0.0049395066570618274,
+          "outside": []
+        }
+      },
+      "printed": {
+        "update": {
+          "pass": true,
+          "problems": [],
+          "stepped_parameters": {
+            "base": 398,
+            "head": 398
+          }
+        }
+      },
+      "retention_policy": [
+        {
+          "repeat": 1,
+          "first_all_blocks_retained_step": 11,
+          "maximum_logged_forward_pressure": 0.5534,
+          "last_next_price": 1e-06
+        },
+        {
+          "repeat": 2,
+          "first_all_blocks_retained_step": 11,
+          "maximum_logged_forward_pressure": 0.5534,
+          "last_next_price": 1e-06
+        },
+        {
+          "repeat": 3,
+          "first_all_blocks_retained_step": 11,
+          "maximum_logged_forward_pressure": 0.5534,
+          "last_next_price": 1e-06
+        }
+      ]
+    }
+  ],
+  "cpu_validation": {
+    "focused": "29 passed in 22.40s",
+    "broader": "time limit reached at 46%; incomplete; three top-level failure markers",
+    "known_reference_failure": "GPT-OSS BF16 gradient cosine threshold reproduced on unchanged base",
+    "additional_targeted_suite": "incomplete; only a partial log was preserved before the CPU job ended",
+    "additional_untriaged_failure_markers": 2
+  },
+  "limitations": [
+    "The official loss checks establish statistical agreement, not bitwise trajectory identity.",
+    "Forward allocated pressure is not a peak-memory guarantee.",
+    "No separate longest-sequence or real-OOM stress test was performed."
+  ],
+  "diagnostics": {
+    "base-b1": {
+      "diagnostic_only": true,
+      "timing": "CUDA elapsed intervals include launch gaps; body backward includes gradient accumulation. Statistics are reduced after the step end event. Use clean measure.json for throughput and peak VRAM.",
+      "configuration": {
+        "gpu": "NVIDIA H200",
+        "attention_backend": "sdpa",
+        "gradient_checkpointing": true,
+        "gradient_checkpointing_kwargs": {
+          "use_reentrant": false
+        },
+        "optimizer": "OptimizerNames.ADAMW_TORCH_FUSED",
+        "batch": 1
+      },
+      "all_steps": {
+        "steps": 100,
+        "valid_tokens": 38203,
+        "negative_tokens": 16698,
+        "floor_active_tokens": 4999,
+        "floor_active_pct_all_valid": 13.085359788498286,
+        "floor_active_pct_negative_valid": 29.937717091867288,
+        "mean_ms": {
+          "body_forward": 71.29295997619629,
+          "body_backward_recompute_and_gradient_accumulation": 106.74994186401368,
+          "head_forward": 0.9178480032086372,
+          "head_backward": 1.7494691175222397,
+          "loss_scoring_and_metrics_forward": 2.2430473443865777,
+          "loss_backward": 1.447552320957184,
+          "optimizer": 36.24046020507812,
+          "other_including_clipping": 16.04213776409626,
+          "step_cuda_elapsed": 236.683416595459
+        }
+      },
+      "steps_6_to_100": {
+        "steps": 95,
+        "valid_tokens": 36861,
+        "negative_tokens": 15799,
+        "floor_active_tokens": 4569,
+        "floor_active_pct_all_valid": 12.395214454301295,
+        "floor_active_pct_negative_valid": 28.919551870371542,
+        "mean_ms": {
+          "body_forward": 58.479490982858756,
+          "body_backward_recompute_and_gradient_accumulation": 105.23196892989309,
+          "head_forward": 0.8088538976092088,
+          "head_backward": 1.6057613492012024,
+          "loss_scoring_and_metrics_forward": 1.3362915186505568,
+          "loss_backward": 1.3810624009684513,
+          "optimizer": 34.71254541497481,
+          "other_including_clipping": 15.643690936816366,
+          "step_cuda_elapsed": 219.19966543097246
+        }
+      }
+    },
+    "base-b8": {
+      "diagnostic_only": true,
+      "timing": "CUDA elapsed intervals include launch gaps; body backward includes gradient accumulation. Statistics are reduced after the step end event. Use clean measure.json for throughput and peak VRAM.",
+      "configuration": {
+        "gpu": "NVIDIA H200",
+        "attention_backend": "sdpa",
+        "gradient_checkpointing": true,
+        "gradient_checkpointing_kwargs": {
+          "use_reentrant": false
+        },
+        "optimizer": "OptimizerNames.ADAMW_TORCH_FUSED",
+        "batch": 8
+      },
+      "all_steps": {
+        "steps": 100,
+        "valid_tokens": 303581,
+        "negative_tokens": 120723,
+        "floor_active_tokens": 32519,
+        "floor_active_pct_all_valid": 10.711803439609199,
+        "floor_active_pct_negative_valid": 26.93687201278961,
+        "mean_ms": {
+          "body_forward": 175.46501037597656,
+          "body_backward_recompute_and_gradient_accumulation": 481.6660353088379,
+          "head_forward": 6.130031051635743,
+          "head_backward": 11.496799025535584,
+          "loss_scoring_and_metrics_forward": 1.8247998809814454,
+          "loss_backward": 5.430448330640793,
+          "optimizer": 22.23450075149536,
+          "other_including_clipping": 11.751509796380997,
+          "step_cuda_elapsed": 715.9991345214844
+        }
+      },
+      "steps_6_to_100": {
+        "steps": 95,
+        "valid_tokens": 289158,
+        "negative_tokens": 114890,
+        "floor_active_tokens": 30058,
+        "floor_active_pct_all_valid": 10.395008957040787,
+        "floor_active_pct_negative_valid": 26.162416224214468,
+        "mean_ms": {
+          "body_forward": 163.3487205103824,
+          "body_backward_recompute_and_gradient_accumulation": 482.8755783884149,
+          "head_forward": 6.119005996302555,
+          "head_backward": 11.44552217282747,
+          "loss_scoring_and_metrics_forward": 1.2812118831433748,
+          "loss_backward": 5.163498109265378,
+          "optimizer": 20.42941406651547,
+          "other_including_clipping": 11.304316682564584,
+          "step_cuda_elapsed": 701.9672678094162
+        }
+      }
+    },
+    "head-b1": {
+      "diagnostic_only": true,
+      "timing": "CUDA elapsed intervals include launch gaps; body backward includes gradient accumulation. Statistics are reduced after the step end event. Use clean measure.json for throughput and peak VRAM.",
+      "configuration": {
+        "gpu": "NVIDIA H200",
+        "attention_backend": "sdpa",
+        "gradient_checkpointing": true,
+        "gradient_checkpointing_kwargs": {
+          "use_reentrant": false
+        },
+        "optimizer": "OptimizerNames.ADAMW_TORCH_FUSED",
+        "batch": 1
+      },
+      "all_steps": {
+        "steps": 100,
+        "valid_tokens": 38203,
+        "negative_tokens": 16698,
+        "floor_active_tokens": 5014,
+        "floor_active_pct_all_valid": 13.124623720650211,
+        "floor_active_pct_negative_valid": 30.02754820936639,
+        "mean_ms": {
+          "body_forward": 49.58387676239013,
+          "body_backward_recompute_and_gradient_accumulation": 47.63052864074707,
+          "head_forward": 0.8984188795089721,
+          "head_backward": 1.6590467244386673,
+          "loss_scoring_and_metrics_forward": 1.1812118577957154,
+          "loss_backward": 1.4312096053361893,
+          "optimizer": 35.14480760574341,
+          "other_including_clipping": 17.54080211520195,
+          "step_cuda_elapsed": 155.0699021911621
+        }
+      },
+      "steps_6_to_100": {
+        "steps": 95,
+        "valid_tokens": 36861,
+        "negative_tokens": 15799,
+        "floor_active_tokens": 4584,
+        "floor_active_pct_all_valid": 12.435907870106616,
+        "floor_active_pct_negative_valid": 29.01449458826508,
+        "mean_ms": {
+          "body_forward": 35.73545094540245,
+          "body_backward_recompute_and_gradient_accumulation": 43.748175851922284,
+          "head_forward": 0.7894588646135832,
+          "head_backward": 1.5134501087038141,
+          "loss_scoring_and_metrics_forward": 0.5638051911404258,
+          "loss_backward": 1.1097215997545342,
+          "optimizer": 33.75097557870965,
+          "other_including_clipping": 16.795153555117157,
+          "step_cuda_elapsed": 134.0061916953639
+        }
+      }
+    },
+    "head-b8": {
+      "complete": false,
+      "completed_steps": 0,
+      "reason": "The optional replay was stopped during its first step by the job hard limit."
+    }
+  },
+  "job_status": {
+    "finished": true,
+    "exit_code": 124,
+    "reason": "Hard timeout during optional head-b8 replay; official comparison completed successfully beforehand.",
+    "official_comparison_pass": true,
+    "artifact_producer_exit_code": 0,
+    "artifact_status_note": "Artifact producer status is not the overall job status."
+  },
+  "artifact_integrity": {
+    "exit_code": 0,
+    "sha256": "d4f287c4816715b62ede257905cc406c83170c783db7f12084067921649e8b74",
+    "bytes": 1464937,
+    "chunks": 477
+  }
+}

@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+set -u -o pipefail
+export PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 CUDA_VISIBLE_DEVICES=0
+export HF_HOME=/tmp/retention-cache/hf HF_DATASETS_CACHE=/tmp/retention-cache/datasets TMPDIR=/tmp/retention-cache/tmp
+export HALO_DATA_ROOT=/tmp/retention-data PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+export HALO_OFFLINE_RETENTION=on
+mkdir -p "$HF_HOME" "$HF_DATASETS_CACHE" "$TMPDIR"
+finish() {
+  status=$?
+  python /tmp/retention-artifacts.py "$status"
+  artifact_status=$?
+  if [[ "$status" == 0 && "$artifact_status" != 0 ]]; then status=$artifact_status; fi
+  exit "$status"
+}
+trap finish EXIT
+df -h /tmp
+free -h
+nvidia-smi --query-gpu=name,memory.total,memory.free,utilization.gpu --format=csv
+python - <<'PY'
+import torch
+assert torch.cuda.device_count()==1 and 'H200' in torch.cuda.get_device_name()
+free,total=torch.cuda.mem_get_info()
+assert free > 100*2**30, 'H200 is not free for training'
+print('H200 free GiB',free/2**30)
+PY
+if [[ $? != 0 ]]; then exit 1; fi
+git -c advice.detachedHead=false clone -q --branch work-offline-retention /tmp/retention-candidate-3637a480.bundle /tmp/retention-training
+if [[ $? != 0 ]]; then exit 1; fi
+cd /tmp/retention-training || exit 1
+export PYTHONPATH=/tmp/retention-training
+head_commit=$(git rev-parse HEAD)
+if [[ "$head_commit" != 3637a480c0f3ecd6125904ad37a91cb46bd0e9dc ]]; then exit 1; fi
+printf 'CANDIDATE_COMMIT=%s\n' "$head_commit"
+python scripts/benchmarks/reference/compare.py run qwen3-4b-offline-grpo-1gpu \
+  --base d18283633f241412d888c2d9a3c3858698be38bd --repeats 3 \
+  --root /tmp/retention-data --out /tmp/retention-results --timeout 300 \
+  2>&1 | tee /tmp/retention-training.log
+comparison_status=${PIPESTATUS[0]}
+if [[ -f /tmp/retention-results/result.json ]]; then
+  python scripts/benchmarks/reference/compare.py report /tmp/retention-results \
+    > /tmp/retention-report.txt 2>&1
+  cat /tmp/retention-report.txt
+fi
+if [[ "$comparison_status" != 0 ]]; then exit "$comparison_status"; fi
+for side in base head; do
+  if [[ "$side" == base ]]; then
+    cd /tmp/retention-data/trees/d18283633f241412d888c2d9a3c3858698be38bd || exit 1
+  else
+    cd /tmp/retention-training || exit 1
+  fi
+  export PYTHONPATH="$PWD"
+  for batch in 1 8; do
+    timeout --kill-after=15s 300s python /tmp/offline_h200_diagnostics.py --root /tmp/retention-data \
+      --out "/tmp/retention-diagnostics/$side-b$batch" --batch "$batch" \
+      > "/tmp/retention-$side-b$batch-diagnostic.log" 2>&1
+    if [[ $? != 0 ]]; then exit 1; fi
+  done
+done

@@ -1,0 +1,32 @@
+"""Return this job's small result artifacts through its authenticated log stream."""
+
+import base64
+import hashlib
+import json
+import os
+from pathlib import Path
+import sys
+import tarfile
+
+archive = Path('/tmp/retention-training-artifacts.tar.gz')
+with tarfile.open(archive, 'w:gz') as tar:
+    for root in (Path('/tmp/retention-results'), Path('/tmp/retention-diagnostics')):
+        if not root.exists():
+            continue
+        for current, directories, files in os.walk(root):
+            directories[:] = [d for d in directories if d not in {'output', 'datasets-cache', 'hf', 'tmp'}]
+            for name in files:
+                path = Path(current) / name
+                if path.suffix in {'.json', '.jsonl', '.log', '.yaml', '.txt'}:
+                    tar.add(path, arcname=str(Path(root.name) / path.relative_to(root)))
+    for path in Path('/tmp').glob('retention-*.log'):
+        tar.add(path, arcname=path.name)
+    for path in (Path('/tmp/retention-report.txt'),):
+        if path.exists():
+            tar.add(path, arcname=path.name)
+payload = archive.read_bytes()
+encoded = base64.b64encode(payload).decode('ascii')
+chunks = [encoded[i:i+4096] for i in range(0, len(encoded), 4096)]
+print('RETENTION_ARTIFACT_META ' + json.dumps({'exit_code': int(sys.argv[1]), 'sha256': hashlib.sha256(payload).hexdigest(), 'bytes': len(payload), 'chunks': len(chunks)}), flush=True)
+for index, chunk in enumerate(chunks):
+    print(f'RETENTION_ARTIFACT_B64 {index}/{len(chunks)} {chunk}', flush=True)
