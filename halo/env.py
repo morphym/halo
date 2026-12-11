@@ -57,6 +57,17 @@ def env_flag(name: str, default: bool = False) -> bool:
     return default
 
 
+def offline_retention_mode() -> str:
+    """``auto`` enables sub-block retention on supported offline runs; explicit on refuses unsupported runs."""
+    raw = os.environ.get("HALO_OFFLINE_RETENTION", "auto").strip().lower() or "auto"
+    if raw == "auto":
+        return raw
+    flag = parse_flag(raw)
+    if flag is None:
+        raise ValueError("HALO_OFFLINE_RETENTION must be auto, on or off")
+    return "on" if flag else "off"
+
+
 @overload
 def env_int(name: str, default: int) -> int: ...
 @overload

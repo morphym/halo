@@ -83,6 +83,7 @@ from halo.trainers.grpo.offline.offline_rules import (
 )
 from halo.trainers.grpo.offline.pipeline_loss import OfflineGRPOPipelineMixin
 from halo.trainers.grpo.offline.reference import OfflineGRPOReferenceMixin
+from halo.trainers.grpo.offline.retention import OfflineRetentionStepMixin, build_offline_retention
 from halo.trainers.hidden_state_forward import reject_backbone_without_image_inputs
 from halo.trainers.metrics.world_metrics import WorldMetrics
 
@@ -95,6 +96,7 @@ class OfflineGRPOTrainer(
     GroupedLoaderMixin,
     OfflineGRPOReferenceMixin,
     DistributedTrainerMixin,
+    OfflineRetentionStepMixin,
     Trainer,
 ):
     """Full fine-tuning freezes run-start per-token reference scores in each checkpoint; PEFT scores its base with
@@ -246,7 +248,10 @@ class OfflineGRPOTrainer(
             preprocess_logits_for_metrics,
             **dist_kwargs,
         )
+        self._activation_retention = None
+        self._retention_metrics = {}
         self._finish_offline_init(train_dataset, eval_dataset)
+        self._activation_retention = build_offline_retention(self.model, args, is_vlm=is_vlm)
 
     def _configure_objective(self, args: OfflineGRPOConfig, tokenizer) -> None:
         """The loss-type and PG dispatches branch on these strings, so they are refused here rather than at the first
@@ -399,7 +404,12 @@ class OfflineGRPOTrainer(
             normalizer=normalizer,
         )
 
-        self._record_sign_metrics(sample_values, advantages, completion_mask)
+        retention = getattr(self, "_activation_retention", None)
+        if retention is None or not model.training:
+            self._record_sign_metrics(sample_values, advantages, completion_mask)
+        else:
+            retention.pending_metrics = (sample_values, advantages, completion_mask)
+            retention.capture_pressure()
         return loss
 
     def _compute_cp_loss_inner(self, model, inputs, normalizer=None):
@@ -575,6 +585,8 @@ class OfflineGRPOTrainer(
 
         if mode == "eval":
             metrics = {f"eval_{key}": val for key, val in metrics.items()}
+        else:
+            metrics.update(getattr(self, "_retention_metrics", {}))
 
         logs = {**logs, **metrics}
         super().log(logs, start_time)

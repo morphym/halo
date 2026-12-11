@@ -104,6 +104,25 @@ DeepSeek-V4 and the towers that scale queries by position (Mistral 4, Ministral 
 
 The default path materializes `[B, T_completion, vocab]` logits, the memory peak on wide vocabularies with long completions (twice per micro-batch where the reference is scored live). `use_chunked_grpo_logprobs: true` computes the same log-probs from `last_hidden_state` with a vocab-chunked softmax. CP always takes this path, as do the [row-position families](#row-positions). Limits: [Chunked log-probs](../async-grpo/performance.md#chunked-log-probs).
 
+### Adaptive activation retention
+
+`HALO_OFFLINE_RETENTION` controls attention/MLP activation retention ([values](../../reference/configuration-reference.md#environment-variables)). It applies to a dense text decoder on one CUDA device, with every parameter trainable, non-reentrant gradient checkpointing, no dropout or cache, accumulation 1, `kl_beta: 0`, full-logits scoring, a stock AdamW selection and `logging_steps: 1`. Compile, activation offload, another checkpoint plan, a fixed layer policy, MoE, looped layers and image runs are excluded. An unsupported `auto` run keeps its configured checkpointing and logs the reason; an explicit `on` raises.
+
+The controller replaces whole-layer checkpointing with separate non-reentrant attention and MLP checkpoints. Layer `i` of `N` retains attention when `2 / (N - i) > λ` and MLP when `1 / (N - i) > λ`. A forward's decisions stay fixed through its backward. This priority favors the top layers and attention; it is a heuristic, not a proof of a peak-memory optimum.
+
+After a successful backward, the threshold updates from the allocated memory sampled at the end of that forward:
+
+```text
+p = allocated_bytes / total_device_bytes
+λ_next = clip(λ × exp(p - 0.72), 1e-6, 2)
+```
+
+The initial threshold is 2, so the first forward checkpoints both sub-blocks in every layer. Pressure below 72% lowers λ and retains more sub-blocks; pressure above it raises λ. The sample excludes allocator cache and does not bound earlier temporaries, backward or optimizer peaks. The controller never resets CUDA peak-memory counters.
+
+An OOM during forward/backward raises λ and retries the same microbatch before any optimizer update. The retry clears partial gradients and deferred sign metrics, restores CPU/CUDA RNG state and releases the failed graph. An OOM with every sub-block checkpointed propagates. Optimizer OOMs are outside this retry path.
+
+Training logs report `retention/price`, `retention/next_price`, `retention/attention_blocks`, `retention/mlp_blocks` and `retention/forward_pressure`. A resume restores λ from the saved log history's `retention/next_price` at the checkpoint's optimizer step; stale retention history raises. A checkpoint without retention history starts at λ = 2. The implementation is `halo/trainers/grpo/offline/retention.py`.
+
 ### MoE balancing
 
 `moe_balancing: aux_loss` warns and does nothing (a policy-gradient loss adds no router aux term), or raises at construction with `output_router_logits` on and a positive `router_aux_loss_coef`. `bias_update` works on a family whose bias exports ([Callbacks](../callbacks.md#balancingbiascallback)). The recipes set `none`.
