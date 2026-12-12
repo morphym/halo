@@ -68,6 +68,17 @@ def offline_retention_mode() -> str:
     return "on" if flag else "off"
 
 
+def offline_unpadding_mode() -> str:
+    """Auto enables the exact full-logits packed scorer on its supported offline runs."""
+    raw = env_str("HALO_OFFLINE_UNPADDING", "auto").strip().lower() or "auto"
+    if raw == "auto":
+        return raw
+    flag = parse_flag(raw)
+    if flag is None:
+        raise ValueError("HALO_OFFLINE_UNPADDING must be auto, on or off")
+    return "on" if flag else "off"
+
+
 @overload
 def env_int(name: str, default: int) -> int: ...
 @overload

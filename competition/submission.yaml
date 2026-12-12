@@ -31,10 +31,10 @@ track: "opt-hf"
 partner_tracks: []
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: "Pressure-driven sub-block retention for offline GRPO"
+title: "Unpadded FA3 offline GRPO with completion-only head and adaptive retention"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "Adapt attention and MLP activation retention from allocated-memory pressure, preserving the existing offline GRPO objective and optimizer."
+description: "Stack explicit varlen Qwen3 attention and valid-completion-only vocabulary projection on pressure-driven activation retention, preserving the baseline scorer precision, DAPO reduction, sampler and optimizer."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -54,7 +54,7 @@ base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: "HALO_OFFLINE_RETENTION=on python scripts/benchmarks/reference/compare.py measure qwen3-4b-offline-grpo-1gpu --point 6144x8 --root /tmp/halo-reference --timeout 300"
+  command: "HALO_OFFLINE_RETENTION=on HALO_OFFLINE_UNPADDING=auto python scripts/benchmarks/reference/compare.py measure qwen3-4b-offline-grpo-1gpu --point 6144x8 --root /tmp/halo-reference --timeout 300"
   config: "scripts/benchmarks/reference/configs/qwen3-4b-offline-grpo-1gpu.yaml"
   gpus: 1           # GPUs it needs, 1 to 8, on one node
   hardware: "H200"
@@ -68,30 +68,14 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: samples per second per GPU, geometric mean over the reference row's points
-  unit: samples/s/GPU
-  repeats: 3
-  seed: 42
-  baseline: 7.13
-  value: 10.0
-  conditions: 'reference row qwen3-4b-offline-grpo-1gpu (scripts/benchmarks/reference/rows.yaml), 100 steps, one discarded
-    warm-up launch per side per point, 3 interleaved repeats per side, base d18283633f241412d888c2d9a3c3858698be38bd, gain
-    1.4051 (+40.51%): the geometric mean of the speedups of the 2 points both sides fit, a point within noise counted as 1.0
-    (none). Not measured: none. Checks passed on every repeat: finite_loss, batch_digests, step1_loss, loss_mean. Peak allocated
-    GiB, base/head: seq 6k, batch 1 31.5/31.5; seq 6k, batch 8 31.6/79.7. Median seconds from launch to the end of step 1,
-    base/head: seq 6k, batch 1 40.8/40.9; seq 6k, batch 8 40.7/41.2. Median seconds from launch to the start of the measured
-    window, base/head: seq 6k, batch 1 41.7/41.9; seq 6k, batch 8 43.4/43.8. Step-1 gradient norm, the base''s median and
-    range and the head''s median, printed and not judged: seq 6k, batch 1 3.3 (3.3 to 3.3)/3.3; seq 6k, batch 8 1.4 (1.4 to
-    1.4)/1.4. The update record, printed and not judged: the fewest parameters an optimizer step ran over while they held
-    a gradient, base/head, and whether every repeat''s optimizer steps matched the first base repeat''s: seq 6k, batch 1 398/398,
-    as the first base repeat; seq 6k, batch 8 398/398, as the first base repeat.'
-  points:
-  - label: seq 6k, batch 1
-    baseline: 4.48
-    value: 7.08
-  - label: seq 6k, batch 8
-    baseline: 11.3
-    value: 14.2
+  metric: ""
+  unit: ""
+  baseline: null
+  value: null
+  repeats: null
+  seed: null
+  conditions: "Pending measurement of this isolated unpadding refinement; prior retention-only measurements are not results for this candidate."
+  points: []
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -161,16 +145,16 @@ final_review: false
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
 trajectories: []
-builds_on: ["PyTorch non-reentrant activation checkpointing; Halo decoder-layer discovery and checkpoint-forward helper"]
+builds_on: ["PyTorch non-reentrant activation checkpointing; Halo packed-row and segment-marker helpers; Transformers Qwen3 Tensor-valued logits_to_keep and FlashAttention varlen dispatch; TRL selective_log_softmax; FlashAttention 3/2"]
 writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: ["competition/artifacts/offline-retention"]
+artifacts: ["competition/artifacts/offline-unpadding", "competition/artifacts/offline-retention"]
 agents: [{name: "Codex", model: "GPT-6"}]          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: "Measured candidate 3637a480c0f3ecd6125904ad37a91cb46bd0e9dc on one H200: all clean checks passed at both required points, three repeats per side. Optional final timing replay hit the hard stop; wider CPU suite incomplete with two additional untriaged failure markers. Private development branch; public submission pending."           # free form: anything else the judges should know
-limitations: "Dense single-GPU text full fine-tuning with non-reentrant checkpointing, beta zero, accumulation one and per-step logging. Pressure feedback is not a peak-memory guarantee."     # free form: where it does not help, what it costs, what you did not test
+notes: "Private development branch work-offline-unpadding, based strictly on f5b2d67a. CPU parity gates passed; native GPU and official reference measurements pending. No AdamW, last-layer prompt bypass or negative-floor pruning changes."
+limitations: "Packed scoring currently requires single-GPU in-library dense Qwen3 text full fine-tuning, zero attention dropout and KL, accumulation one, static RoPE, BF16/FP16 and FA3/FA2; low-precision activation quantization, compile and sharded training are excluded. Different BF16 GEMM and attention kernels need numerical rather than bitwise parity."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.

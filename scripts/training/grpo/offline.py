@@ -42,6 +42,8 @@ from halo.entrypoints.script import (
     run_trainer,
     with_distributed_teardown,
 )
+from halo.env import offline_unpadding_mode
+from halo.hardware import supports_flash_attention
 from halo.model_loading.dtype import resolve_training_dtype
 from halo.model_loading.parallel.frozen_models import load_frozen_reference_model
 from halo.model_loading.parallel.loader import resolve_policy_attn_implementation
@@ -56,6 +58,7 @@ from halo.trainers.grpo.offline.offline_rules import (
     reject_unsupported_reference_input,
 )
 from halo.trainers.grpo.offline.trainer import OfflineGRPOTrainer
+from halo.trainers.grpo.offline.unpadding import resolve_offline_unpadding, resolve_offline_unpadding_attention
 
 
 def render_offline_grpo_row(row, tokenizer, tools_field: str | None, reasoning_effort_field: str | None):
@@ -184,6 +187,23 @@ def main():
     requested_attn = default_padded_attn_implementation(
         model_config, sinks_reset=args.reset_sinks, context_parallel=parallelism_config.is_cp_mode
     )
+    if offline_unpadding_mode() != "off":
+        checkpoint_config = None
+        if supports_flash_attention():
+            checkpoint_config, _ = probe_checkpoint(
+                model_config.model_name_or_path,
+                revision=model_config.model_revision,
+                trust_remote_code=model_config.trust_remote_code,
+            )
+        if resolve_offline_unpadding(
+            checkpoint_config,
+            offline_grpo_config,
+            is_vlm=is_vlm,
+            peft=wraps_in_peft_model(model_config),
+            lowp=parallelism_config.lowp.enabled,
+            attn_implementation=model_config.attn_implementation,
+        ):
+            requested_attn = resolve_offline_unpadding_attention(model_config.attn_implementation)
     if is_vlm:
         _reject_image_batches_cut_per_row(
             args, offline_grpo_config, model_config, dist_args, parallelism_config, requested_attn

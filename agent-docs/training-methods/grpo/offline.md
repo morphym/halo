@@ -174,6 +174,25 @@ The mapped files live under `_reference_cache/<launch>/` in `output_dir` for the
 - outside CP, pass the run-start weights as `original_reference_model`, fully frozen and in eval mode;
 - under CP, declare evaluation splits before training.
 
+## Unpadded full-logits scoring
+
+The supported dense single-device Qwen3 path concatenates each row's real prompt and completion tokens into one
+backbone call. Explicit int32 cumulative sequence lengths isolate documents on FA3 on Hopper and FA2 elsewhere,
+including a one-document batch. A missing selected flash build raises. The environment gate and eligibility are
+listed in the [environment catalog](../../reference/configuration-reference.md#environment-variables).
+
+The script's padded default normally chooses SDPA on Hopper. An eligible unpadded run selects its varlen backend
+before weight loading; other runs keep their existing choice. No sampler, collator, token order or loss denominator
+changes. Non-contiguous masks or empty prompts raise. Empty completions contribute no head row and keep a connected
+zero loss when every completion is masked.
+
+The padded Qwen3 forward uses column positions. Compaction preserves those exact RoPE inputs, including a short
+prompt's left-padding offset; document boundaries come from the explicit cumulative lengths independently of RoPE.
+The root causal-LM forward selects only hidden states predicting real completion tokens before its head, preserving
+its autocast and output conversion. The scorer uses the same `selective_log_softmax` and restores only a small
+log-probability grid for the unchanged row-weighted objective and diagnostics. No padded hidden state or vocabulary
+row is rebuilt. This path composes with [activation retention](#adaptive-activation-retention).
+
 ## Launch
 
 ```bash

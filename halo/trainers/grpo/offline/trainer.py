@@ -84,6 +84,7 @@ from halo.trainers.grpo.offline.offline_rules import (
 from halo.trainers.grpo.offline.pipeline_loss import OfflineGRPOPipelineMixin
 from halo.trainers.grpo.offline.reference import OfflineGRPOReferenceMixin
 from halo.trainers.grpo.offline.retention import OfflineRetentionStepMixin, build_offline_retention
+from halo.trainers.grpo.offline.unpadding import packed_offline_logps, resolve_offline_unpadding
 from halo.trainers.hidden_state_forward import reject_backbone_without_image_inputs
 from halo.trainers.metrics.world_metrics import WorldMetrics
 
@@ -252,6 +253,16 @@ class OfflineGRPOTrainer(
         self._retention_metrics = {}
         self._finish_offline_init(train_dataset, eval_dataset)
         self._activation_retention = build_offline_retention(self.model, args, is_vlm=is_vlm)
+        self._use_unpadded_offline = resolve_offline_unpadding(
+            self.model.config,
+            args,
+            is_vlm=is_vlm,
+            peft=peft_config is not None or hasattr(self.model, "peft_config"),
+            lowp=self.parallelism_config.lowp.enabled,
+            attn_implementation=effective_attn_implementation(self.model.config),
+        )
+        if self._use_unpadded_offline:
+            logger.info("Offline GRPO: unpadded varlen backbone and completion-only baseline-precision scoring")
 
     def _configure_objective(self, args: OfflineGRPOConfig, tokenizer) -> None:
         """The loss-type and PG dispatches branch on these strings, so they are refused here rather than at the first
@@ -461,6 +472,10 @@ class OfflineGRPOTrainer(
         return input_ids, attention_mask, completion_ids.size(1), batch.get(VISION_INPUTS_KEY, {})
 
     def _get_per_token_logps(self, model, input_ids, attention_mask, logits_to_keep, vision_inputs):
+        if getattr(self, "_use_unpadded_offline", False):
+            if vision_inputs or not self._scores_full_logits:
+                raise RuntimeError("Offline unpadding requires text-only full-logits scoring")
+            return packed_offline_logps(model, input_ids, attention_mask, logits_to_keep)
         if self._scores_full_logits:
             # +1 because the last logit (next-token pred) is excluded below.
             logits = model(

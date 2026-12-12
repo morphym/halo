@@ -5,12 +5,12 @@ from typing import NamedTuple
 
 import torch
 
-from halo.models.segment_markers import SegmentMarkers, packed_row_segment_kwargs
+from halo.models.segment_markers import SegmentMarkers, packed_row_segment_kwargs, segment_marker_kwargs
 
 
 class PackedRows(NamedTuple):
     """``input_ids`` and ``position_ids`` are ``[1, N]``; ``kwargs`` the markers to forward beside them (empty for one
-    document, which runs as the per-row path does); ``hidden_index`` the flat positions whose hidden states predict each
+    document unless explicitly requested); ``hidden_index`` the flat positions whose hidden states predict each
     row's real completion tokens, row after row."""
 
     input_ids: torch.Tensor
@@ -24,6 +24,8 @@ def build_packed_rows(
     spans: list[tuple[int, int]],
     widths: list[int],
     markers: SegmentMarkers,
+    *,
+    varlen: bool = False,
 ) -> PackedRows:
     """Rows ``input_ids[i, lo:hi]`` for ``(lo, hi)`` in ``spans``, flattened. ``widths[i]`` is how many trailing
     positions row ``i`` scores (the per-row path's ``hidden[:, :-1][:, -width:]``), so its hidden positions are the
@@ -35,7 +37,11 @@ def build_packed_rows(
     positions = torch.cat([torch.arange(length) for length in lengths]).unsqueeze(0)
     hidden_index = torch.cat([torch.arange(end - 1 - width, end - 1) for end, width in zip(ends, widths, strict=True)])
     device = input_ids.device
-    kwargs = packed_row_segment_kwargs(positions, markers)
+    kwargs = (
+        segment_marker_kwargs(positions, SegmentMarkers(seq_idx=markers.seq_idx, cu_seq_lens=True))
+        if varlen
+        else packed_row_segment_kwargs(positions, markers)
+    )
     moved = {id(value): value.to(device, non_blocking=True) for value in kwargs.values() if torch.is_tensor(value)}
     return PackedRows(
         input_ids.reshape(-1)[source.to(device, non_blocking=True)].unsqueeze(0),
