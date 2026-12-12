@@ -29,7 +29,7 @@ free, total = torch.cuda.mem_get_info()
 assert free > 100 * 2**30
 print('H200 free/total GiB', free / 2**30, total / 2**30, flush=True)
 PY
-OMP_NUM_THREADS=1 torchrun --standalone --nproc_per_node=1 tests/gpu/trainers/grpo/test_offline_grpo_unpadding.py 2>&1 | tee /tmp/unpadding-output/native-parity.log
+OMP_NUM_THREADS=1 timeout --kill-after=15s 300s torchrun --standalone --nproc_per_node=1 tests/gpu/trainers/grpo/test_offline_grpo_unpadding.py 2>&1 | tee /tmp/unpadding-output/native-parity.log
 row=qwen3-4b-offline-grpo-1gpu
 for comparison in cumulative incremental; do
   if [[ "$comparison" == incremental ]]; then
