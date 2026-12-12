@@ -1,0 +1,21 @@
+{
+  "agent-docs/reference/configuration-reference.md": "fa750ba7ac5d6e1dce2f4f26ffffb5a75bc1363a184a1cb759c692e7b5c74687",
+  "agent-docs/training-methods/grpo/offline.md": "840a1dd2859bd7fc6475ce070646724bf9771ae8d83796db5e1c2e3450b8d9c1",
+  "competition/SUBMISSION.md": "79d2385a78b7177fd3146dff7d179f23f1af7640ab89b6ae313f8b98825236a2",
+  "competition/submission.yaml": "69b741241296aefa26327b0e1ce1d9b26bf75425e610d96a51d0cf14df6a925b",
+  "halo/env.py": "d6c30119c1143a2a8be3cf508ae5f42248aeeaf14f67da3e6331dbcf1db1895b",
+  "halo/trainers/grpo/offline/trainer.py": "de42ed17f5409c6acfaa94a65f1ee8b35253b2ece5848b3567527bbdee441212",
+  "halo/trainers/grpo/packed_forward.py": "88bcd3cf299631f772a5a2dafbee5aeab627bab859087f18d006bf4a540387c1",
+  "scripts/training/grpo/offline.py": "768281de4a0e3d422cca2afda4b5b019aafc775881cd92cdb6de500c60a66eef",
+  "tests/gpu/manifest.py": "165302124d543ae232ade6ef0dbfaeca86b05331da7bb3c31919aa4c686a4154",
+  "competition/artifacts/offline-unpadding/STATUS.md": "d0d444dc86e8d8b1e6fb2bd5252e7686c326c8468dea1faca19851a66dd22dab",
+  "competition/artifacts/offline-unpadding/cpu-focused-pre-guard.xml": "25adf2b611b02a85d16d72c5cfdb21b7d1f17d98e30d7a7aea39a3b0aa1989f2",
+  "competition/artifacts/offline-unpadding/cpu-regression-initial.xml": "67bbaaba912eb782adb6e460126a5e9bc1634d39a3e8180772f8303bbfa93714",
+  "competition/artifacts/offline-unpadding/diagnostics.py": "af8a0ea6249ceadc2a225bcab9dd213b09516371fe932292f9562acad7ae2bb4",
+  "competition/artifacts/offline-unpadding/pack.py": "63f7baa4c428fda310a06bd19e8b698afb45b619331b37e17bc850871aa3d060",
+  "competition/artifacts/offline-unpadding/run-h200.sh": "541614408a870401c6762ec40ff954cdabe90a4e644ab067e13c9f4bd5bfa6f3",
+  "halo/trainers/grpo/offline/unpadding.py": "5ae83216b0deab54104e49355cc39d2254747226e8a122162635c9bbdeed3922",
+  "tests/common/offline_unpadding.py": "b7a77d86001b4c90b2a9b6663d17a505c8484c116318fe8da4aa45cf7334861f",
+  "tests/cpu/trainers/test_offline_unpadding.py": "704c74a5a5fee8bf085c908ddde5a72e424814a21bdd0068aee82eb01d9571e4",
+  "tests/gpu/trainers/grpo/test_offline_grpo_unpadding.py": "19e5a137f3e1183154fc1ecbdba0a816618bcfe56b3d6b4f71d41bcc17b4fb31"
+}

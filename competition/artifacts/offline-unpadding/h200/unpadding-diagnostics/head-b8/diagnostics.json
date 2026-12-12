@@ -1,0 +1,69 @@
+{
+  "diagnostic_only": true,
+  "timing": "CUDA elapsed intervals include launch gaps; body backward includes gradient accumulation. Statistics are reduced after the step end event. Use clean measure.json for throughput and peak VRAM.",
+  "configuration": {
+    "gpu": "NVIDIA H200",
+    "attention_backend": "flash_attention_3",
+    "gradient_checkpointing": true,
+    "gradient_checkpointing_kwargs": {
+      "use_reentrant": false
+    },
+    "optimizer": "OptimizerNames.ADAMW_TORCH_FUSED",
+    "batch": 8,
+    "unpadded": true
+  },
+  "all_steps": {
+    "steps": 100,
+    "valid_tokens": 303581,
+    "negative_tokens": 120723,
+    "floor_active_tokens": 32513,
+    "floor_active_pct_all_valid": 10.709827031335953,
+    "floor_active_pct_negative_valid": 26.93190195737349,
+    "geometry": {
+      "body_tokens": 386346,
+      "head_rows": 303581,
+      "valid_body_tokens": 386346,
+      "valid_completion_tokens": 303581,
+      "padded_body_slots": 882904,
+      "padded_completion_slots": 607232
+    },
+    "mean_ms": {
+      "body_forward": 65.11939125061035,
+      "body_backward_recompute_and_gradient_accumulation": 115.3253796005249,
+      "head_forward": 3.3210678362846373,
+      "head_backward": 6.287143361568451,
+      "loss_scoring_and_metrics_forward": 3.1353994107246397,
+      "loss_backward": 0.8773590290546417,
+      "optimizer": 22.9878556060791,
+      "other_including_clipping": 13.278010960817337,
+      "step_cuda_elapsed": 230.33160705566405
+    }
+  },
+  "steps_6_to_100": {
+    "steps": 95,
+    "valid_tokens": 289158,
+    "negative_tokens": 114890,
+    "floor_active_tokens": 30051,
+    "floor_active_pct_all_valid": 10.392588135206358,
+    "floor_active_pct_negative_valid": 26.156323439811995,
+    "geometry": {
+      "body_tokens": 368300,
+      "head_rows": 289158,
+      "valid_body_tokens": 368300,
+      "valid_completion_tokens": 289158,
+      "padded_body_slots": 840624,
+      "padded_completion_slots": 576024
+    },
+    "mean_ms": {
+      "body_forward": 51.482832015188116,
+      "body_backward_recompute_and_gradient_accumulation": 112.62757202951532,
+      "head_forward": 3.2594418475502414,
+      "head_backward": 6.272258700822529,
+      "loss_scoring_and_metrics_forward": 2.2936690581472297,
+      "loss_backward": 0.6179513259937889,
+      "optimizer": 20.905710481342517,
+      "other_including_clipping": 12.353985851061971,
+      "step_cuda_elapsed": 209.8134213096217
+    }
+  }
+}

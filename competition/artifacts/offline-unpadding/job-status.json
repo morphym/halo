@@ -1,0 +1,17 @@
+{
+  "id": "6b1d8a7083f78225c4a1a621",
+  "docker_image": "public.ecr.aws/whitecircle/halo:hopper-1.3.0",
+  "flavor": "h200",
+  "created_at": "2026-12-12T17:54:56.757000+00:00",
+  "started_at": "2026-12-12T17:55:04.256000+00:00",
+  "finished_at": "2026-12-12T18:43:13.348000+00:00",
+  "status": {
+    "stage": "COMPLETED",
+    "ssh_url": "ssh://6b1d8a7083f78225c4a1a621@ssh.hf.jobs"
+  },
+  "durations": {
+    "scheduling_secs": 7,
+    "running_secs": 2889,
+    "total_secs": 2896
+  }
+}

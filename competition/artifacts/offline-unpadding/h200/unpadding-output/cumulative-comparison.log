@@ -1,0 +1,32 @@
+[compare] scratch root /tmp/unpadding-data (from --root)
+[compare] qwen3-4b-offline-grpo-1gpu: 12 measured launches and 4 discarded warm-up launches, each a model load and 100 steps. A launch an earlier run of the same base, head and kit finished is read back.
+/usr/local/lib/python3.12/dist-packages/fla/utils/hardware.py:62: UserWarning: Triton is not supported on current platform, roll back to CPU.
+  _cpu_device_warning()
+12/12/2026 17:56:23 - WARNING - bitsandbytes.backends.cpu.ops - Failed to load CPU gemm_4bit_forward from kernels-community: No module named 'kernels'. Please make sure you already `pip install kernels` and the kernels >= 0.11.1
+
+ultrachat.jsonl: reconstructing file:   0%|          |  0.00B /  182MB            [Aultrachat.jsonl: downloading bytes:           |  0.00B            ultrachat.jsonl: downloading bytes:           |  103kB            
+ultrachat.jsonl: reconstructing file: 100%|██████████|  182MB /  182MB            [Aultrachat.jsonl: downloading bytes: ██████████| 73.7MB, 6.86MB/s  ultrachat.jsonl: downloading bytes: ██████████| 73.7MB, 6.86MB/s  
+ultrachat.jsonl: reconstructing file: 100%|██████████|  182MB /  182MB, 17.3MB/s  
+[data] qwen3-4b-offline-grpo-1gpu seq 6144: 1 data-parallel ranks, sha256 41fa6a12783ba30cac5276b7bb7eaa9315932d2f5ab6157a51f372f50841f5b5
+[compare] qwen3-4b-offline-grpo-1gpu seq 6k, batch 1 head in /tmp/unpadding-results/cumulative/6144x1/warm-up-head
+[compare] qwen3-4b-offline-grpo-1gpu seq 6k, batch 1 base in /tmp/unpadding-results/cumulative/6144x1/warm-up-base
+[compare] qwen3-4b-offline-grpo-1gpu seq 6k, batch 1 base in /tmp/unpadding-results/cumulative/6144x1/base-1
+[compare] qwen3-4b-offline-grpo-1gpu seq 6k, batch 1 head in /tmp/unpadding-results/cumulative/6144x1/head-1
+[compare] qwen3-4b-offline-grpo-1gpu seq 6k, batch 1 head in /tmp/unpadding-results/cumulative/6144x1/head-2
+[compare] qwen3-4b-offline-grpo-1gpu seq 6k, batch 1 base in /tmp/unpadding-results/cumulative/6144x1/base-2
+[compare] qwen3-4b-offline-grpo-1gpu seq 6k, batch 1 base in /tmp/unpadding-results/cumulative/6144x1/base-3
+[compare] qwen3-4b-offline-grpo-1gpu seq 6k, batch 1 head in /tmp/unpadding-results/cumulative/6144x1/head-3
+[compare] qwen3-4b-offline-grpo-1gpu seq 6k, batch 8 base in /tmp/unpadding-results/cumulative/6144x8/warm-up-base
+[compare] qwen3-4b-offline-grpo-1gpu seq 6k, batch 8 head in /tmp/unpadding-results/cumulative/6144x8/warm-up-head
+[compare] qwen3-4b-offline-grpo-1gpu seq 6k, batch 8 head in /tmp/unpadding-results/cumulative/6144x8/head-1
+[compare] qwen3-4b-offline-grpo-1gpu seq 6k, batch 8 base in /tmp/unpadding-results/cumulative/6144x8/base-1
+[compare] qwen3-4b-offline-grpo-1gpu seq 6k, batch 8 base in /tmp/unpadding-results/cumulative/6144x8/base-2
+[compare] qwen3-4b-offline-grpo-1gpu seq 6k, batch 8 head in /tmp/unpadding-results/cumulative/6144x8/head-2
+[compare] qwen3-4b-offline-grpo-1gpu seq 6k, batch 8 head in /tmp/unpadding-results/cumulative/6144x8/head-3
+[compare] qwen3-4b-offline-grpo-1gpu seq 6k, batch 8 base in /tmp/unpadding-results/cumulative/6144x8/base-3
+qwen3-4b-offline-grpo-1gpu: base d18283633f24, head c2ab25331849
+point                   base samples/s/GPU  head samples/s/GPU  speedup  base GiB  head GiB  checks
+seq 6k, batch 1                       4.56                6.55    1.437      31.5      31.5  finite_loss ok, batch_digests ok, step1_loss ok, loss_mean ok
+seq 6k, batch 8                       11.4                37.7    3.303      31.6      46.0  finite_loss ok, batch_digests ok, step1_loss ok, loss_mean ok
+gain (geometric mean over 2 of 2 points): 2.178 (+117.8%, 2 points outside noise)
+[compare] wrote /tmp/unpadding-results/cumulative/result.json

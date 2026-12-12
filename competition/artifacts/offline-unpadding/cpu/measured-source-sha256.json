@@ -1,0 +1,11 @@
+{
+  "halo/env.py": "d6c30119c1143a2a8be3cf508ae5f42248aeeaf14f67da3e6331dbcf1db1895b",
+  "halo/trainers/grpo/offline/trainer.py": "de42ed17f5409c6acfaa94a65f1ee8b35253b2ece5848b3567527bbdee441212",
+  "halo/trainers/grpo/offline/unpadding.py": "5ae83216b0deab54104e49355cc39d2254747226e8a122162635c9bbdeed3922",
+  "halo/trainers/grpo/packed_forward.py": "88bcd3cf299631f772a5a2dafbee5aeab627bab859087f18d006bf4a540387c1",
+  "scripts/training/grpo/offline.py": "768281de4a0e3d422cca2afda4b5b019aafc775881cd92cdb6de500c60a66eef",
+  "tests/common/offline_unpadding.py": "b7a77d86001b4c90b2a9b6663d17a505c8484c116318fe8da4aa45cf7334861f",
+  "tests/cpu/trainers/test_offline_unpadding.py": "704c74a5a5fee8bf085c908ddde5a72e424814a21bdd0068aee82eb01d9571e4",
+  "tests/gpu/manifest.py": "165302124d543ae232ade6ef0dbfaeca86b05331da7bb3c31919aa4c686a4154",
+  "tests/gpu/trainers/grpo/test_offline_grpo_unpadding.py": "19e5a137f3e1183154fc1ecbdba0a816618bcfe56b3d6b4f71d41bcc17b4fb31"
+}

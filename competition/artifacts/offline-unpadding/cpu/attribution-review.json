@@ -1,0 +1,20 @@
+{
+  "candidate_tests": 187,
+  "candidate_passed": 185,
+  "candidate_failures": 2,
+  "base_failures": 2,
+  "new_failures": [],
+  "checks": [
+    {
+      "node": "tests.cpu.conventions.test_test_conventions::test_every_cpu_test_file_ends_in_its_pytest_main_entry",
+      "identical_after_removing_process_addresses": true,
+      "canonical_message_sha256": "90ce1e9c330d9f35aba09311a93d6fffbaee997fc4660c445ed80e86904d324a"
+    },
+    {
+      "node": "tests.cpu.conventions.test_ep_grad_scoring::test_routing_pinned_on_its_own_picks_changes_nothing[gpt_oss]",
+      "identical_after_removing_process_addresses": true,
+      "canonical_message_sha256": "6789557be16ed5407ec13fc25cb8e051655812f733834fe601b9d1b0fb2ff2e3"
+    }
+  ],
+  "review": "Original automatic message comparison returned exit 1 because pytest embeds process-specific tensor/function addresses. Recomparison removes only 0x hex addresses; assertion text, thresholds and every tensor value match. Raw results and job exit are preserved. Broad convention suite timed out at 79% in the routed-MoE fixture; no full-suite pass is claimed."
+}
