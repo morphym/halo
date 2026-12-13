@@ -52,6 +52,7 @@ from halo.model_loading.parallel.peft_setup import peft_bf16_autocast, prepare_p
 from halo.model_loading.parallel.whole_model import resolve_trainer_model
 from halo.models.attention.selection import effective_attn_implementation
 from halo.models.introspection.context_window import is_bounded_length
+from halo.optimizers.adamw_bf16 import AdamWBF16
 from halo.runtime.collectives import all_gather_cat
 from halo.runtime.ranks import is_global_main_process
 from halo.trainers.construction.training_args_overrides import keep_all_dataset_columns
@@ -84,7 +85,12 @@ from halo.trainers.grpo.offline.offline_rules import (
 from halo.trainers.grpo.offline.pipeline_loss import OfflineGRPOPipelineMixin
 from halo.trainers.grpo.offline.reference import OfflineGRPOReferenceMixin
 from halo.trainers.grpo.offline.retention import OfflineRetentionStepMixin, build_offline_retention
-from halo.trainers.grpo.offline.unpadding import packed_offline_logps, resolve_offline_unpadding
+from halo.trainers.grpo.offline.step_optimizer import defer_offline_clip, resolve_offline_step
+from halo.trainers.grpo.offline.unpadding import (
+    dispatched_offline_logps,
+    packed_offline_logps,
+    resolve_offline_unpadding,
+)
 from halo.trainers.hidden_state_forward import reject_backbone_without_image_inputs
 from halo.trainers.metrics.world_metrics import WorldMetrics
 
@@ -261,8 +267,36 @@ class OfflineGRPOTrainer(
             lowp=self.parallelism_config.lowp.enabled,
             attn_implementation=effective_attn_implementation(self.model.config),
         )
+        self._offline_step_enabled = resolve_offline_step(
+            args,
+            unpadded=self._use_unpadded_offline,
+            device=self.accelerator.device,
+            bf16_optimizer=self._bf16_optimizer,
+        )
+        self._offline_varlen_attention = effective_attn_implementation(self.model.config)
+        if self._offline_step_enabled:
+            # Avoid HF's Python boolean reads of CUDA loss scalars. Raw non-finite losses remain visible at log
+            # boundaries; the existing norm-based non-finite optimizer guard and reference finite-loss checks stay.
+            args.logging_nan_inf_filter = False
         if self._use_unpadded_offline:
             logger.info("Offline GRPO: unpadded varlen backbone and completion-only baseline-precision scoring")
+
+    def create_optimizer(self, model=None):
+        optimizer = super().create_optimizer(model=model)
+        if getattr(self, "_offline_step_enabled", False):
+            actual = getattr(optimizer, "optimizer", optimizer)
+            if not isinstance(actual, AdamWBF16):
+                raise ValueError("HALO_OFFLINE_STEP requires AdamWBF16")
+            actual._use_hopper_tables = True
+            logger.info("Offline GRPO: cached Hopper AdamWBF16 and device-norm deferred clipping")
+        return optimizer
+
+    def _clip_grad_norm(self, model):
+        if getattr(self, "_offline_step_enabled", False):
+            optimizer = getattr(self.optimizer, "optimizer", self.optimizer)
+            self.accelerator.unscale_gradients()
+            return defer_offline_clip(optimizer, model.parameters(), self.args.max_grad_norm)
+        return super()._clip_grad_norm(model)
 
     def _configure_objective(self, args: OfflineGRPOConfig, tokenizer) -> None:
         """The loss-type and PG dispatches branch on these strings, so they are refused here rather than at the first
@@ -475,6 +509,14 @@ class OfflineGRPOTrainer(
         if getattr(self, "_use_unpadded_offline", False):
             if vision_inputs or not self._scores_full_logits:
                 raise RuntimeError("Offline unpadding requires text-only full-logits scoring")
+            if getattr(self, "_offline_step_enabled", False):
+                return dispatched_offline_logps(
+                    model,
+                    input_ids,
+                    attention_mask,
+                    logits_to_keep,
+                    varlen_attention=self._offline_varlen_attention,
+                )
             return packed_offline_logps(model, input_ids, attention_mask, logits_to_keep)
         if self._scores_full_logits:
             # +1 because the last logit (next-token pred) is excluded below.

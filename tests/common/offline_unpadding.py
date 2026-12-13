@@ -67,6 +67,10 @@ class FloatOutputCausalLM(nn.Module):
         super().__init__()
         self.inner = inner
 
+    @property
+    def config(self):
+        return self.inner.config
+
     def forward(self, **kwargs):
         return convert_to_fp32(self.inner(**kwargs))
 

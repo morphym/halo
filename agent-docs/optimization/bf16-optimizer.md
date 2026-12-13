@@ -41,6 +41,12 @@ The kernel is capped at a lone launch's 32 registers, so an SM holds as many of 
 
 The compiled FMA association of an element depends on its register, so a launch hinted with any other alignment can change the element's last bit. Most LLM parameters and FSDP2 shards are aligned throughout, and an FSDP2 grad view shifted off the boundary keeps its parameter and moments vectorized. The step refuses a local shard that is not contiguous or not element-aligned, which the kernel's flat indexing would misread.
 
+An explicitly enabled Hopper instance can use cached tables for up to 512 compatible tensors per launch. The
+legacy capability gate and kernel remain unchanged. Device metadata refreshes per-step scalars and name/step seeds;
+address or active-gradient changes rebuild the tables. The cache retains no full gradient buffer and orders table
+reuse with CUDA events. The [offline step policy](../training-methods/grpo/offline.md#offline-step-optimization)
+enables this instance policy for its supported runs; direct constructors default to the legacy dispatch.
+
 ## Clipping and skipping inside the step
 
 `defer_grad_scale(coef)` hands the step a device scalar that the kernel multiplies into each gradient as it reads it. The EP clip uses it in place of a `_foreach_mul_` over every gradient, whose fp32-scalar-on-bf16 form runs one unvectorized kernel per parameter. It does so whenever the optimizer exposes the hook and the optimizer's parameters with gradients are exactly the clipped ones. The gradients stay unscaled until the step, and `zero_grad` drops a scale no step consumed. So a `TrainerCallback.on_pre_optimizer_step`, which Hugging Face documents as running after clipping, sees the unclipped gradients. The reported `grad_norm` is the pre-clip norm either way.

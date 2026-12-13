@@ -1,0 +1,1 @@
+[{"grad_dtype": "torch.bfloat16", "norm_dtype": "torch.bfloat16", "norm": 57.75, "clip_dtype": "torch.bfloat16", "first_scaled": 0.04345703125}, {"grad_dtype": "torch.float32", "norm_dtype": "torch.float32", "norm": 57.987064361572266, "clip_dtype": "torch.float32", "first_scaled": 0.043113064020872116}]

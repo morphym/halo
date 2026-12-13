@@ -1788,6 +1788,11 @@ MANIFEST: dict[str, TestSpec] = {
         timeout=900,
     ),
     "trainers/grpo/test_offline_grpo_bs4.py": TestSpec(nproc=2, markers=("gpu", "core", "2gpu", "qwen3"), timeout=600),
+    "optimizers/test_adamw_bf16_hopper.py": TestSpec(
+        nproc=1,
+        markers=("gpu", "core", "1gpu"),
+        timeout=300,
+    ),
     "trainers/grpo/test_offline_grpo_unpadding.py": TestSpec(
         nproc=1,
         markers=("gpu", "core", "1gpu", "qwen3"),

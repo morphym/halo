@@ -14,6 +14,7 @@ from halo.models.attention.backend_setup import ensure_cudnn_sdpa_off_on_affecte
 from halo.trainers.grpo.offline.retention import RetentionPrice, SubblockRetention
 from halo.trainers.grpo.offline.unpadding import (
     build_offline_packed_rows,
+    dispatched_offline_logps,
     packed_offline_logps,
     resolve_offline_unpadding,
     resolve_offline_unpadding_attention,
@@ -130,11 +131,68 @@ def check_document_isolation():
     assert not torch.equal(hidden[0][:, :first_end], hidden[1][:, :first_end])
 
 
+def check_alternating_dispatch(price):
+    torch.manual_seed(101)
+    baseline = FloatOutputCausalLM(build_qwen3(dtype=torch.bfloat16, device="cuda", head_dim=128, heads=4, tied=True))
+    candidate = copy.deepcopy(baseline)
+    candidate.inner.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+    retention = SubblockRetention(
+        candidate.inner,
+        total_memory=torch.cuda.get_device_properties(0).total_memory,
+        price=RetentionPrice(value=price),
+    )
+    backend = resolve_offline_unpadding_attention(None)
+    assert backend == "flash_attention_3"
+    calls = []
+    original = flash_utils.lazy_import_flash_attention
+
+    def traced_import(*args, **kwargs):
+        functions, processors = original(*args, **kwargs)
+        kernel = functions[1]
+
+        @functools.wraps(kernel)
+        def varlen(*a, **k):
+            calls.append(k)
+            return kernel(*a, **k)
+
+        return (functions[0], varlen, *functions[2:]), processors
+
+    for batch_size in (1, 8, 1, 8):
+        batch = build_offline_batch(batch_size, large=True, device="cuda")
+        ids, mask, width = joined_rows(batch)
+        expected = padded_offline_logps(baseline, ids, mask, width)
+        expected_loss = offline_dapo_loss(expected, batch)
+        expected_loss.backward()
+        retention.prepare()
+        count = len(calls)
+        with mock.patch.object(flash_utils, "lazy_import_flash_attention", traced_import):
+            actual = dispatched_offline_logps(candidate, ids, mask, width, varlen_attention=backend)
+            actual_loss = offline_dapo_loss(actual, batch)
+            assert candidate.config._attn_implementation == ("sdpa" if batch_size == 1 else backend)
+            actual_loss.backward()
+        assert (len(calls) == count) if batch_size == 1 else (len(calls) > count)
+        active = batch["completion_attention_mask"].bool()
+        torch.testing.assert_close(actual[active], expected[active], atol=0.02, rtol=0)
+        torch.testing.assert_close(actual_loss, expected_loss, atol=2e-4, rtol=0.03)
+        pairs = []
+        for (name, p), (other, q) in zip(baseline.named_parameters(), candidate.named_parameters(), strict=True):
+            assert name == other and p.grad is not None and q.grad is not None
+            torch.testing.assert_close(p.grad, q.grad, atol=2e-3, rtol=0.03, msg=name)
+            pairs.append((p.grad.flatten().float(), q.grad.flatten().float()))
+        a, b = (torch.cat([x[j] for x in pairs]) for j in (0, 1))
+        assert F.cosine_similarity(a, b, dim=0) > 0.999
+        assert 0.98 < b.norm() / a.norm() < 1.02
+        baseline.zero_grad(set_to_none=True)
+        candidate.zero_grad(set_to_none=True)
+
+
 @gpu_test_main(exact_world_size=1, prefix="offline_unpadding", partial_state=False)
 def run(ctx):
     ensure_cudnn_sdpa_off_on_affected_hopper()
     torch.set_float32_matmul_precision("highest")
     checks = {}
+    for price in (1e-6, 0.75, 2.0):
+        record_check(checks, f"alternating_sdpa_varlen_{price}", functools.partial(check_alternating_dispatch, price))
     for batch in (1, 8):
         for price in (1e-6, 0.75, 2.0):
             record_check(

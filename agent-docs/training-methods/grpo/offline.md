@@ -193,6 +193,30 @@ its autocast and output conversion. The scorer uses the same `selective_log_soft
 log-probability grid for the unchanged row-weighted objective and diagnostics. No padded hidden state or vocabulary
 row is rebuilt. This path composes with [activation retention](#adaptive-activation-retention).
 
+## Offline step optimization
+
+The eligible single-Hopper BF16 run can enable cached multi-tensor AdamWBF16, the original torch norm reduction with
+clipping deferred into the optimizer, and SDPA for a single-row batch. The gate is in the
+[environment catalog](../../reference/configuration-reference.md#environment-variables). Optimizers constructed
+outside this trainer keep their legacy SM90 dispatch unless explicitly enabled.
+
+The norm retains torch's per-parameter dtype, order and final reduction; all-BF16 gradients therefore retain BF16
+norm and clip-coefficient rounding. A batched read of gradients is followed by a small device reduction. The
+coefficient stays on the device and is consumed by `defer_grad_scale`, with the original gradient-dtype rounding
+inside the update. Gradients remain unscaled for pre-optimizer callbacks. Ordinary `model.zero_grad()` continues to
+discard them, preserving retention retry and unused-parameter semantics.
+
+A single-row collator has no inter-row padding. That row uses SDPA and a contiguous completion-predictor selection
+inside the root forward, without packing or cumulative lengths. Multi-row batches retain the FA3 varlen path.
+The selected Qwen3 backend stays installed until backward, including checkpoint recomputation, completes. The next
+forward selects the backend for its own batch; no weights are reloaded. This mutable per-model dispatch is intended
+for sequential training calls, not overlapping forwards on the same model.
+
+The supported run uses per-step logging. HF's scalar NaN/Inf loss filtering is disabled so its Python boolean
+conditions do not read CUDA losses mid-step. Raw non-finite losses remain visible at logging boundaries; the existing
+device-norm optimizer skip guard and finite-loss checks remain active. There is no special handling for benchmark
+step numbers. The pressure controller, objective, sampler and zero-gradient disposal are unchanged.
+
 ## Launch
 
 ```bash

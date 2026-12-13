@@ -1,0 +1,55 @@
+Running 172 items in this shard
+........................................................................ [ 41%]
+........................................................................ [ 83%]
+............................                                             [100%]
+=============================== warnings summary ===============================
+../../usr/local/lib/python3.12/dist-packages/torchao/dtypes/uintx/__init__.py:1
+  /usr/local/lib/python3.12/dist-packages/torchao/dtypes/uintx/__init__.py:1: DeprecationWarning: Importing from torchao.dtypes.uintx.dyn_int8_act_int4_wei_cpu_layout is deprecated. Please use 'from torchao.prototype.dtypes import Int8DynamicActInt4WeightCPULayout' instead. This import path will be removed in a future release of torchao. See https://github.com/pytorch/ao/issues/2752 for more details.
+    from .dyn_int8_act_int4_wei_cpu_layout import (
+
+../../usr/local/lib/python3.12/dist-packages/torchao/dtypes/uintx/__init__.py:22
+  /usr/local/lib/python3.12/dist-packages/torchao/dtypes/uintx/__init__.py:22: DeprecationWarning: Importing from torchao.dtypes.uintx.uintx_layout is deprecated. Please use 'from torchao.prototype.dtypes import UintxLayout, UintxTensor' instead. This import path will be removed in a future release of torchao. See https://github.com/pytorch/ao/issues/2752 for more details.
+    from .uintx_layout import (
+
+../../usr/local/lib/python3.12/dist-packages/torchao/dtypes/__init__.py:23
+  /usr/local/lib/python3.12/dist-packages/torchao/dtypes/__init__.py:23: DeprecationWarning: Importing BlockSparseLayout from torchao.dtypes is deprecated. Please use 'from torchao.prototype.dtypes import BlockSparseLayout' instead. This import path will be removed in a future torchao release. Please check issue: https://github.com/pytorch/ao/issues/2752 for more details. 
+    from .uintx.block_sparse_layout import BlockSparseLayout
+
+../../usr/local/lib/python3.12/dist-packages/torch/jit/_script.py:365: 14 warnings
+  /usr/local/lib/python3.12/dist-packages/torch/jit/_script.py:365: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+    warnings.warn(
+
+../../usr/local/lib/python3.12/dist-packages/fla/utils/hardware.py:62
+  /usr/local/lib/python3.12/dist-packages/fla/utils/hardware.py:62: UserWarning: Triton is not supported on current platform, roll back to CPU.
+    _cpu_device_warning()
+
+tests/cpu/trainers/test_offline_step_optimizer.py: 3 warnings
+tests/cpu/trainers/test_offline_unpadding.py: 6 warnings
+tests/cpu/trainers/test_offline_retention.py: 15 warnings
+  /usr/local/lib/python3.12/dist-packages/transformers/modeling_utils.py:3204: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+    warnings.warn(
+
+tests/cpu/trainers/test_nonfinite_step_guard.py::test_the_distributed_trainer_skips_a_poisoned_step_it_does_not_log[host]
+tests/cpu/trainers/test_nonfinite_step_guard.py::test_the_distributed_trainer_skips_a_poisoned_step_it_does_not_log[device]
+tests/cpu/trainers/test_nonfinite_step_guard.py::test_the_trainer_kwarg_sets_the_limit[host]
+tests/cpu/trainers/test_nonfinite_step_guard.py::test_the_trainer_kwarg_sets_the_limit[device]
+tests/cpu/trainers/test_nonfinite_step_guard.py::test_the_distributed_trainer_guards_a_callers_prebuilt_scheduler[host]
+tests/cpu/trainers/test_nonfinite_step_guard.py::test_the_distributed_trainer_guards_a_callers_prebuilt_scheduler[device]
+  /usr/local/lib/python3.12/dist-packages/transformers/training_args.py:1541: FutureWarning: `gradient_checkpointing` is deprecated and will be removed in v6. Use `activation_checkpointing` instead.
+    warnings.warn(f"`{old}` is deprecated and will be removed in v6. Use `{new}` instead.", FutureWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 12 durations =============================
+18.71s call     tests/cpu/optimizers/test_adamw_bf16_fused_launch.py::test_lookup_matches_the_block_scan_interpreted
+11.59s call     tests/cpu/optimizers/test_adamw_bf16_fused_launch.py::test_fused_kernel_matches_per_parameter_kernel_interpreted
+9.16s call     tests/cpu/optimizers/test_adamw_bf16_hopper.py::test_refresh_matches_name_step_seeds_and_per_parameter_updates_interpreted
+4.82s call     tests/cpu/optimizers/test_adamw_bf16_fused_launch.py::test_fused_first_step_lands_where_float64_adamw_does_interpreted
+4.79s call     tests/cpu/optimizers/test_adamw_bf16_fused_launch.py::test_fused_first_step_matches_the_eager_step_interpreted
+3.75s call     tests/cpu/optimizers/test_adamw_bf16_fused_launch.py::test_compiled_kernel_matches_a_lone_tensor_launch[bf16-no_scale-11111-skip-sm90]
+1.21s call     tests/cpu/trainers/test_nonfinite_step_guard.py::test_a_resume_after_an_interrupted_run_settles_its_unread_verdict_first
+1.12s call     tests/cpu/trainers/test_offline_unpadding.py::test_fp32_loss_and_all_gradients_match_with_retention[2.0-8-True]
+1.09s call     tests/cpu/trainers/test_offline_unpadding.py::test_fp32_loss_and_all_gradients_match_with_retention[1e-06-8-True]
+1.08s call     tests/cpu/trainers/test_offline_unpadding.py::test_fp32_loss_and_all_gradients_match_with_retention[0.75-8-True]
+0.82s call     tests/cpu/trainers/test_nonfinite_step_guard.py::test_a_save_after_a_skipped_step_resumes_as_the_run_went_on[host]
+0.81s call     tests/cpu/trainers/test_nonfinite_step_guard.py::test_a_save_after_a_skipped_step_resumes_as_the_run_went_on[device]
+172 passed, 48 warnings in 107.46s (0:01:47)

@@ -79,6 +79,17 @@ def offline_unpadding_mode() -> str:
     return "on" if flag else "off"
 
 
+def offline_step_mode() -> str:
+    """Opt-in outside the offline trainer: cached Hopper AdamW, deferred clipping and single-row SDPA."""
+    raw = env_str("HALO_OFFLINE_STEP", "auto").strip().lower() or "auto"
+    if raw == "auto":
+        return raw
+    flag = parse_flag(raw)
+    if flag is None:
+        raise ValueError("HALO_OFFLINE_STEP must be auto, on or off")
+    return "on" if flag else "off"
+
+
 @overload
 def env_int(name: str, default: int) -> int: ...
 @overload

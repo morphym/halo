@@ -135,3 +135,26 @@ def packed_offline_logps(model, input_ids, attention_mask, completion_width: int
         .index_copy(0, packed.completion_index, logps.flatten())
         .view(packed.output_shape)
     )
+
+
+def dispatched_offline_logps(model, input_ids, attention_mask, completion_width: int, *, varlen_attention: str):
+    """One loaded Qwen3 switches before forward and keeps its backend through checkpoint recomputation/backward.
+
+    The ordinary single-row offline collator has no inter-row padding. Its completion predictors are a contiguous
+    slice; selecting them inside the root forward preserves output casting without packing, host mask reads or
+    varlen metadata. Passing the original mask also preserves loss correctness for manually masked single rows.
+    """
+    if input_ids.size(0) != 1:
+        model.config._attn_implementation = varlen_attention
+        return packed_offline_logps(model, input_ids, attention_mask, completion_width)
+    if not 0 < completion_width < input_ids.size(1):
+        raise ValueError("Single-row offline scoring requires positive prompt and completion widths")
+    model.config._attn_implementation = "sdpa"
+    predictors = torch.arange(input_ids.size(1) - completion_width - 1, input_ids.size(1) - 1, device=input_ids.device)
+    logits = model(
+        input_ids=input_ids,
+        attention_mask=attention_mask,
+        logits_to_keep=predictors,
+        use_cache=False,
+    ).logits
+    return selective_log_softmax(logits, input_ids[:, -completion_width:])

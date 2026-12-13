@@ -209,6 +209,165 @@ class _FusedUpdate(NamedTuple):
         return (*((tensor.device, tensor.dtype) for tensor in self.tensors), self.divisible)
 
 
+class _HopperTables(NamedTuple):
+    signature: tuple
+    index: Tensor
+    hparams: Tensor
+    num_programs: int
+    ready: torch.cuda.Event
+
+
+_HOPPER_NAME_INDEX_ROW = tl.constexpr(_INDEX_ROWS)
+_HOPPER_SR_KEY = tl.constexpr(_SR_KEY)
+_HOPPER_TENSORS_PER_LAUNCH = 512
+
+
+@triton.jit
+def _hopper_splitmix64(value):
+    value = value.to(tl.uint64) + tl.full((), 0x9E3779B97F4A7C15, tl.uint64)
+    value = (value ^ (value >> 30)) * tl.full((), 0xBF58476D1CE4E5B9, tl.uint64)
+    value = (value ^ (value >> 27)) * tl.full((), 0x94D049BB133111EB, tl.uint64)
+    return value ^ (value >> 31)
+
+
+@triton.jit(do_not_specialize=["num_tensors", "step"])
+def _refresh_hopper_tables(
+    index,
+    hparams,
+    num_tensors,
+    step,
+    beta1,
+    beta2,
+    step_size,
+    bc2_sqrt,
+    eps,
+    wd_factor,
+    one_minus_beta1,
+    one_minus_beta2,
+    BLOCK: tl.constexpr,
+):
+    """Only metadata changes: the original update kernel still computes every parameter element."""
+    slot = tl.program_id(0) * BLOCK + tl.arange(0, BLOCK)
+    mask = slot < num_tensors
+    # The extra row is immutable. A signed int64 upload preserves every bit of the unsigned name hash.
+    name_index = tl.load(index + _HOPPER_NAME_INDEX_ROW * num_tensors + slot, mask, other=0).to(tl.uint64)
+    prefix = _hopper_splitmix64(tl.full((), _HOPPER_SR_KEY, tl.uint64) ^ step.to(tl.uint64))
+    seed = _hopper_splitmix64(prefix ^ name_index) & ((1 << 30) - 1)
+    tl.store(index + _ROW_SEED * num_tensors + slot, seed.to(tl.int64), mask)
+    tl.store(hparams + _ROW_BETA1 * num_tensors + slot, beta1, mask)
+    tl.store(hparams + _ROW_BETA2 * num_tensors + slot, beta2, mask)
+    tl.store(hparams + _ROW_STEP_SIZE * num_tensors + slot, step_size, mask)
+    tl.store(hparams + _ROW_BC2_SQRT * num_tensors + slot, bc2_sqrt, mask)
+    tl.store(hparams + _ROW_EPS * num_tensors + slot, eps, mask)
+    tl.store(hparams + _ROW_WD_FACTOR * num_tensors + slot, wd_factor, mask)
+    tl.store(hparams + _ROW_ONE_MINUS_BETA1 * num_tensors + slot, one_minus_beta1, mask)
+    tl.store(hparams + _ROW_ONE_MINUS_BETA2 * num_tensors + slot, one_minus_beta2, mask)
+
+
+@functools.cache
+def _uses_hopper_tables(device: torch.device) -> bool:
+    # Check the physical local tensor, not Parameter.is_cuda (which test doubles and wrappers can override).
+    return device.type == "cuda" and torch.cuda.get_device_capability(device) == (9, 0)
+
+
+def _hopper_safe_devices(param_groups: Sequence[dict], state: dict) -> set[torch.device]:
+    """Keep legacy ordering where distinct updates alias a weight, gradient or existing moment."""
+    devices = {
+        to_local(p).device
+        for group in param_groups
+        for p in group["params"]
+        if p.grad is not None and p.dtype == torch.bfloat16 and _uses_hopper_tables(to_local(p).device)
+    }
+    ranges: dict[torch.device, list[tuple[int, int, int, bool]]] = defaultdict(list)
+    for owner, p in enumerate(p for group in param_groups for p in group["params"]):
+        if p.grad is None or to_local(p).device not in devices:
+            continue
+        before = state.get(p, {})
+        tensors = ((p, True), (p.grad, False), (before.get("exp_avg"), True), (before.get("exp_avg_sq"), True))
+        for tensor, writes in tensors:
+            if tensor is None:
+                continue
+            local = to_local(tensor)
+            if local.numel():
+                start = local.data_ptr()
+                extent = local.numel()
+                if not local.is_contiguous():
+                    extent = 1 + sum((n - 1) * stride for n, stride in zip(local.shape, local.stride(), strict=True))
+                ranges[local.device].append((start, start + extent * local.element_size(), owner, writes))
+    safe = set(devices)
+    for device, entries in ranges.items():
+        entries.sort()
+        for i, (_, end, owner, writes) in enumerate(entries):
+            for j in range(i + 1, len(entries)):
+                start, _, other, other_writes = entries[j]
+                if start >= end:
+                    break
+                if owner != other and (writes or other_writes):
+                    safe.discard(device)
+                    break
+            if device not in safe:
+                break
+    return safe
+
+
+def _hopper_signature(updates: Sequence[_FusedUpdate], names: Sequence[int]) -> tuple:
+    # Integers only: retaining an old gradient here would defeat zero_grad(set_to_none=True).
+    return tuple(
+        (
+            id(update.param),
+            name,
+            tuple((tensor.data_ptr(), tensor.numel(), tensor.is_contiguous()) for tensor in update.tensors),
+        )
+        for update, name in zip(updates, names, strict=True)
+    )
+
+
+def _hopper_fused_step(
+    updates: Sequence[_FusedUpdate],
+    names: Sequence[int],
+    step: int,
+    previous: _HopperTables | None,
+    grad_scale: Tensor | None,
+    skip: Tensor | None,
+) -> tuple[_HopperTables, bool]:
+    signature = _hopper_signature(updates, names)
+    device = updates[0].tensors[0].device
+    stream = torch.cuda.current_stream(device)
+    rebuilt = previous is None or previous.signature != signature
+    if rebuilt:
+        index, hparams, num_programs = _launch_tables(updates)
+        signed_names = [name if name < (1 << 63) else name - (1 << 64) for name in names]
+        index = torch.cat((index, torch.tensor([signed_names], dtype=torch.int64)))
+        index = index.pin_memory().to(device, non_blocking=True)
+        hparams = hparams.pin_memory().to(device, non_blocking=True)
+        previous = _HopperTables(signature, index, hparams, num_programs, torch.cuda.Event())
+        previous.ready.record(stream)
+    # Also orders a reused scalar table after its last reader on another stream.
+    stream.wait_event(previous.ready)
+    previous.index.record_stream(stream)
+    previous.hparams.record_stream(stream)
+    _refresh_hopper_tables[(triton.cdiv(len(updates), 256),)](
+        previous.index,
+        previous.hparams,
+        len(updates),
+        step,
+        *(float(value) for value in updates[0].hparams),
+        BLOCK=256,
+        num_warps=4,
+    )
+    _launch_fused(
+        updates,
+        previous.index,
+        previous.hparams,
+        previous.num_programs,
+        grad_scale,
+        skip,
+        _HOPPER_TENSORS_PER_LAUNCH,
+    )
+    previous.ready.record(stream)
+    return previous, rebuilt
+
+
 def _step_hparams(group: dict, step: int) -> tuple[float, float, float, float, float, float]:
     """In ``_ROW_BETA1 .. _ROW_WD_FACTOR`` order."""
     beta1, beta2 = group["betas"]
@@ -388,7 +547,7 @@ def _eager_adam_bf16_step(
 
 class AdamWBF16(DeviceStepSkipMixin, torch.optim.Optimizer):
     """bf16 params take the fused Triton step (eager with ``use_triton=False`` or off CUDA), many per launch on
-    sm_100/103 and one elsewhere; fp32 params (``fp32_router`` / ``fp32_experts``) take plain AdamW."""
+    sm_90 and sm_100/103, with cached tables on sm_90; fp32 parameters take plain AdamW."""
 
     def __init__(
         self,
@@ -398,6 +557,7 @@ class AdamWBF16(DeviceStepSkipMixin, torch.optim.Optimizer):
         eps: float = 1e-8,
         weight_decay: float = 0.01,
         use_triton: bool = True,
+        use_hopper_tables: bool = False,
     ):
         if lr < 0.0:
             raise ValueError(f"Invalid learning rate: {lr}")
@@ -411,7 +571,10 @@ class AdamWBF16(DeviceStepSkipMixin, torch.optim.Optimizer):
         super().__init__(params, {"lr": lr, "betas": betas, "eps": eps, "weight_decay": weight_decay})
         require_param_names(self.param_groups, type(self).__name__)
         self._use_triton = use_triton
+        self._use_hopper_tables = use_hopper_tables
         self._grad_scale: Tensor | None = None
+        self._hopper_tables: dict[tuple, _HopperTables] = {}
+        self._hopper_table_builds = 0
 
     def defer_grad_scale(self, scale: Tensor) -> None:
         """Multiply every gradient by ``scale`` (a device fp32 scalar) once, inside the next :meth:`step`. Each is
@@ -433,8 +596,14 @@ class AdamWBF16(DeviceStepSkipMixin, torch.optim.Optimizer):
 
         grad_scale, self._grad_scale = self._grad_scale, None
         skip = self._take_step_skip(self.param_groups)
+        hopper_devices = (
+            _hopper_safe_devices(self.param_groups, self.state)
+            if self._use_triton and self._use_hopper_tables
+            else set()
+        )
         # A full launch goes out at once, so the GPU starts on it while the host builds the rest.
         pending: dict[tuple, list[_FusedUpdate]] = defaultdict(list)
+        hopper_pending: dict[tuple, list[tuple[_FusedUpdate, int]]] = defaultdict(list)
         fused_params = []
         for group in self.param_groups:
             # They carry the group's hyperparameters, so they live per group (and dtype).
@@ -454,6 +623,12 @@ class AdamWBF16(DeviceStepSkipMixin, torch.optim.Optimizer):
                     fused_params.append(p)
                     update = _fused_update(p, name, state, group)
                     if not update.tensors[0].numel():
+                        continue
+                    if update.tensors[0].device in hopper_devices:
+                        # Resumed parameters may have distinct steps. Only a cohort with common host-computed
+                        # scalars shares a refresh; its live step is deliberately absent from the persistent key.
+                        key = (id(group), update.group_key, state["step"])
+                        hopper_pending[key].append((update, sr_param_index(name)))
                         continue
                     launch = pending[update.group_key]
                     launch.append(update)
@@ -505,6 +680,19 @@ class AdamWBF16(DeviceStepSkipMixin, torch.optim.Optimizer):
         for launch in pending.values():
             if launch:
                 _fused_adam_bf16_step(launch, grad_scale, skip)
+        used_tables = {}
+        for (group_id, group_key, step), members in hopper_pending.items():
+            for start in range(0, len(members), _HOPPER_TENSORS_PER_LAUNCH):
+                chunk = members[start : start + _HOPPER_TENSORS_PER_LAUNCH]
+                updates, names = zip(*chunk, strict=True)
+                key = (group_id, group_key, tuple(id(update.param) for update in updates))
+                tables, rebuilt = _hopper_fused_step(
+                    updates, names, step, self._hopper_tables.get(key), grad_scale, skip
+                )
+                used_tables[key] = tables
+                self._hopper_table_builds += int(rebuilt)
+        # Discard inactive masks and replaced state. record_stream protects tables still read by queued kernels.
+        self._hopper_tables = used_tables
         if fused_params:
             torch.autograd.graph.increment_version(fused_params)
         return loss
@@ -530,6 +718,8 @@ def adamw_bf16_optimizer_from_args(model: torch.nn.Module, args: Any, decay_para
             if launch_device is None
             else f"fused Triton step, up to {_tensors_per_launch(launch_device)} per launch"
         )
+        if launch_device is not None and _uses_hopper_tables(launch_device):
+            bf16_step = f"fused Triton step, cached Hopper tables, up to {_HOPPER_TENSORS_PER_LAUNCH} per launch"
         logger.info(
             f"✓ AdamWBF16 optimizer: {bf16_count / 1e6:.1f}M bf16 params (SR, {bf16_step}), "
             f"{fp32_count / 1e6:.1f}M fp32 params (standard)"
