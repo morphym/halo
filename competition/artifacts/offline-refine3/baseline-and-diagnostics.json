@@ -1,0 +1,751 @@
+{
+  "measured_commit": "c7ca21d4a10f97dabb1acfaf2cbda663c02c98a3",
+  "gpu_job": "6b1e4ba383f78225c4a2396b",
+  "comparisons": {
+    "cumulative": {
+      "complete": true,
+      "base_commit": "d18283633f241412d888c2d9a3c3858698be38bd",
+      "verdict": {
+        "gain": 2.541193853674315,
+        "points_measured": 2,
+        "points_outside_noise": 2,
+        "points_fit_on_head_only": [],
+        "failed": [],
+        "pass": true
+      },
+      "points": [
+        {
+          "key": "6144x1",
+          "point": "seq 6k, batch 1",
+          "base_rate": 4.615446178851495,
+          "head_rate": 8.604912896435868,
+          "base_repeats": [
+            4.679582674320395,
+            4.615446178851495,
+            4.613482258490522
+          ],
+          "head_repeats": [
+            8.401686086261336,
+            8.68531585703345,
+            8.604912896435868
+          ],
+          "speedup": 1.8643729258212496,
+          "within_noise": false,
+          "noise_margin": 0.04647979792792231,
+          "base_peak_allocated_gib": 31.48130512237549,
+          "head_peak_allocated_gib": 31.481339931488037,
+          "checks": {
+            "finite_loss": {
+              "pass": true,
+              "problems": []
+            },
+            "batch_digests": {
+              "pass": true,
+              "problems": []
+            },
+            "step1_loss": {
+              "head": [
+                0.8721879124641418,
+                0.8721879124641418,
+                0.8721879124641418
+              ],
+              "band": [
+                0.8634660333395004,
+                0.8809097915887832
+              ],
+              "outside": [],
+              "pass": true
+            },
+            "loss_mean": {
+              "pass": true,
+              "base_mean": 0.009787103167487316,
+              "head_mean": 0.009514947506514463,
+              "allowed": 0.0009915523684045206,
+              "outside": []
+            }
+          },
+          "printed": {
+            "update": {
+              "pass": true,
+              "problems": [],
+              "stepped_parameters": {
+                "base": 398,
+                "head": 398
+              }
+            }
+          },
+          "raw_rate_ratio": 1.8643729258212496,
+          "losses": {
+            "base": [
+              {
+                "step1_loss": 0.8721879124641418,
+                "loss_mean": 0.009470378058125275
+              },
+              {
+                "step1_loss": 0.8721879124641418,
+                "loss_mean": 0.010030502020710647
+              },
+              {
+                "step1_loss": 0.8721879124641418,
+                "loss_mean": 0.009860429423626024
+              }
+            ],
+            "head": [
+              {
+                "step1_loss": 0.8721879124641418,
+                "loss_mean": 0.009391216768158807
+              },
+              {
+                "step1_loss": 0.8721879124641418,
+                "loss_mean": 0.009797091887454795
+              },
+              {
+                "step1_loss": 0.8721879124641418,
+                "loss_mean": 0.009356533863929787
+              }
+            ]
+          }
+        },
+        {
+          "key": "6144x8",
+          "point": "seq 6k, batch 8",
+          "base_rate": 11.414383539662152,
+          "head_rate": 39.536231072292445,
+          "base_repeats": [
+            11.42879889999973,
+            11.414383539662152,
+            11.413237261684285
+          ],
+          "head_repeats": [
+            39.5674744667121,
+            39.536231072292445,
+            39.38284836137453
+          ],
+          "speedup": 3.4637202206246047,
+          "within_noise": false,
+          "noise_margin": 0.01,
+          "base_peak_allocated_gib": 31.649263381958008,
+          "head_peak_allocated_gib": 46.011892795562744,
+          "checks": {
+            "finite_loss": {
+              "pass": true,
+              "problems": []
+            },
+            "batch_digests": {
+              "pass": true,
+              "problems": []
+            },
+            "step1_loss": {
+              "head": [
+                0.11501675099134445,
+                0.11501675099134445,
+                0.11501675099134445
+              ],
+              "band": [
+                0.11350479438900947,
+                0.1157978205382824
+              ],
+              "outside": [],
+              "pass": true
+            },
+            "loss_mean": {
+              "pass": true,
+              "base_mean": -0.1187520791511506,
+              "head_mean": -0.118464982325034,
+              "allowed": 0.004229069982725344,
+              "outside": []
+            }
+          },
+          "printed": {
+            "update": {
+              "pass": true,
+              "problems": [],
+              "stepped_parameters": {
+                "base": 398,
+                "head": 398
+              }
+            }
+          },
+          "raw_rate_ratio": 3.4637202206246047,
+          "losses": {
+            "base": [
+              {
+                "step1_loss": 0.11465130746364594,
+                "loss_mean": -0.11766779772241158
+              },
+              {
+                "step1_loss": 0.11465130746364594,
+                "loss_mean": -0.11831019155450655
+              },
+              {
+                "step1_loss": 0.11465130746364594,
+                "loss_mean": -0.1202782481765337
+              }
+            ],
+            "head": [
+              {
+                "step1_loss": 0.11501675099134445,
+                "loss_mean": -0.11819811508640403
+              },
+              {
+                "step1_loss": 0.11501675099134445,
+                "loss_mean": -0.1194280217392276
+              },
+              {
+                "step1_loss": 0.11501675099134445,
+                "loss_mean": -0.11776881014947037
+              }
+            ]
+          }
+        }
+      ],
+      "wall_seconds": 1218.6,
+      "versions": {
+        "cuda": "13.0",
+        "ngc_pytorch": "26.03",
+        "torch": "2.11.0+cu130",
+        "transformers": "5.24.1"
+      },
+      "data_sha256": {
+        "6144": "41fa6a12783ba30cac5276b7bb7eaa9315932d2f5ab6157a51f372f50841f5b5"
+      },
+      "raw_geometric_mean_ratio": 2.5411938536743155
+    },
+    "incremental": {
+      "complete": true,
+      "base_commit": "c2ab25331849fb431984fabc00854efaed64675c",
+      "verdict": {
+        "gain": 1.166893219824189,
+        "points_measured": 2,
+        "points_outside_noise": 2,
+        "points_fit_on_head_only": [],
+        "failed": [],
+        "pass": true
+      },
+      "points": [
+        {
+          "key": "6144x1",
+          "point": "seq 6k, batch 1",
+          "base_rate": 6.634865147162708,
+          "head_rate": 8.634258218773443,
+          "base_repeats": [
+            6.643708957834591,
+            6.577796113329553,
+            6.634865147162708
+          ],
+          "head_repeats": [
+            8.68985655975414,
+            8.634258218773443,
+            8.457604159331764
+          ],
+          "speedup": 1.3013464520022298,
+          "within_noise": false,
+          "noise_margin": 0.030081316168262033,
+          "base_peak_allocated_gib": 31.481303215026855,
+          "head_peak_allocated_gib": 31.481339931488037,
+          "checks": {
+            "finite_loss": {
+              "pass": true,
+              "problems": []
+            },
+            "batch_digests": {
+              "pass": true,
+              "problems": []
+            },
+            "step1_loss": {
+              "head": [
+                0.8721879124641418,
+                0.8721879124641418,
+                0.8721879124641418
+              ],
+              "band": [
+                0.8629166042804718,
+                0.8803492629528046
+              ],
+              "outside": [],
+              "pass": true
+            },
+            "loss_mean": {
+              "pass": true,
+              "base_mean": 0.009777577487306564,
+              "head_mean": 0.00992583676620766,
+              "allowed": 0.001236545759968189,
+              "outside": []
+            }
+          },
+          "printed": {
+            "update": {
+              "pass": true,
+              "problems": [],
+              "stepped_parameters": {
+                "base": 398,
+                "head": 398
+              }
+            }
+          },
+          "raw_rate_ratio": 1.3013464520022298,
+          "losses": {
+            "base": [
+              {
+                "step1_loss": 0.8716329336166382,
+                "loss_mean": 0.009853351673092505
+              },
+              {
+                "step1_loss": 0.8716329336166382,
+                "loss_mean": 0.009961074124080966
+              },
+              {
+                "step1_loss": 0.8716329336166382,
+                "loss_mean": 0.009518306664746217
+              }
+            ],
+            "head": [
+              {
+                "step1_loss": 0.8721879124641418,
+                "loss_mean": 0.009505748523004127
+              },
+              {
+                "step1_loss": 0.8721879124641418,
+                "loss_mean": 0.009946404307177572
+              },
+              {
+                "step1_loss": 0.8721879124641418,
+                "loss_mean": 0.010325357468441279
+              }
+            ]
+          }
+        },
+        {
+          "key": "6144x8",
+          "point": "seq 6k, batch 8",
+          "base_rate": 37.90183124022152,
+          "head_rate": 39.65787997302029,
+          "base_repeats": [
+            37.92320593659908,
+            37.90183124022152,
+            37.75254304566205
+          ],
+          "head_repeats": [
+            39.69846164258144,
+            39.46356412943571,
+            39.65787997302029
+          ],
+          "speedup": 1.0463315010208596,
+          "within_noise": false,
+          "noise_margin": 0.01,
+          "base_peak_allocated_gib": 46.01185607910156,
+          "head_peak_allocated_gib": 46.011892795562744,
+          "checks": {
+            "finite_loss": {
+              "pass": true,
+              "problems": []
+            },
+            "batch_digests": {
+              "pass": true,
+              "problems": []
+            },
+            "step1_loss": {
+              "head": [
+                0.11501675099134445,
+                0.11501675099134445,
+                0.11501675099134445
+              ],
+              "band": [
+                0.11386658348143101,
+                0.11616691850125789
+              ],
+              "outside": [],
+              "pass": true
+            },
+            "loss_mean": {
+              "pass": true,
+              "base_mean": -0.11946380665676311,
+              "head_mean": -0.11945018700640712,
+              "allowed": 0.003170346675318392,
+              "outside": []
+            }
+          },
+          "printed": {
+            "update": {
+              "pass": true,
+              "problems": [],
+              "stepped_parameters": {
+                "base": 398,
+                "head": 398
+              }
+            }
+          },
+          "raw_rate_ratio": 1.0463315010208596,
+          "losses": {
+            "base": [
+              {
+                "step1_loss": 0.11501675099134445,
+                "loss_mean": -0.11958517442278639
+              },
+              {
+                "step1_loss": 0.11501675099134445,
+                "loss_mean": -0.11965025967984187
+              },
+              {
+                "step1_loss": 0.11501675099134445,
+                "loss_mean": -0.11915598586766106
+              }
+            ],
+            "head": [
+              {
+                "step1_loss": 0.11501675099134445,
+                "loss_mean": -0.12079757536206433
+              },
+              {
+                "step1_loss": 0.11501675099134445,
+                "loss_mean": -0.11862553196554684
+              },
+              {
+                "step1_loss": 0.11501675099134445,
+                "loss_mean": -0.11892745369161019
+              }
+            ]
+          }
+        }
+      ],
+      "wall_seconds": 961.7,
+      "versions": {
+        "cuda": "13.0",
+        "ngc_pytorch": "26.03",
+        "torch": "2.11.0+cu130",
+        "transformers": "5.24.1"
+      },
+      "data_sha256": {
+        "6144": "41fa6a12783ba30cac5276b7bb7eaa9315932d2f5ab6157a51f372f50841f5b5"
+      },
+      "raw_geometric_mean_ratio": 1.166893219824189
+    }
+  },
+  "diagnostics": {
+    "head-b1": {
+      "selected_backends": [
+        "sdpa"
+      ],
+      "norm_dtypes": [
+        "torch.bfloat16"
+      ],
+      "mean_table_builds_per_step": 2.0,
+      "configuration": {
+        "gpu": "NVIDIA H200",
+        "attention_backend": "flash_attention_3",
+        "gradient_checkpointing": true,
+        "gradient_checkpointing_kwargs": {
+          "use_reentrant": false
+        },
+        "optimizer": "OptimizerNames.ADAMW_TORCH_FUSED",
+        "batch": 1,
+        "unpadded": true,
+        "offline_step": true,
+        "loss_filter": false
+      },
+      "steps": 95,
+      "phase_ms": {
+        "backbone": 84.51217354222348,
+        "head_and_loss": 4.213973538499129,
+        "optimizer": 22.67031274092825,
+        "other": 10.537490421847293,
+        "step_cuda_elapsed": 121.93395024349815
+      },
+      "detailed_ms": {
+        "body_forward": 37.80589206093236,
+        "body_backward_recompute_and_gradient_accumulation": 46.70628148129112,
+        "head_forward": 0.8069955399161891,
+        "head_backward": 1.6033643716260007,
+        "loss_scoring_and_metrics_forward": 0.7398807450344688,
+        "loss_backward": 1.063732881922471,
+        "optimizer": 22.67031274092825,
+        "other_including_clipping": 10.537490421847293,
+        "step_cuda_elapsed": 121.93395024349815,
+        "clip_norm_and_scale": 5.914299954866108,
+        "zero_grad_cuda_interval": 0.003168336765252446
+      },
+      "geometry": {
+        "body_tokens": 47177,
+        "head_rows": 36861,
+        "valid_body_tokens": 47177,
+        "valid_completion_tokens": 36861,
+        "padded_body_slots": 47177,
+        "padded_completion_slots": 36861
+      },
+      "mean_host_ms": {
+        "clip": 4.2179810747161115,
+        "zero_grad": 1.5469042204418464
+      },
+      "clip_norm_and_scale_ms": 5.914299954866108,
+      "zero_grad_cuda_interval_ms": 0.003168336765252446,
+      "body_padding_fraction": 0.0,
+      "completion_padding_fraction": 0.0,
+      "backbone_tokens_removed_fraction": 0.0,
+      "floor_active_pct_all_valid": 12.359946827270015,
+      "floor_active_pct_negative_valid": 28.837268181530476
+    },
+    "head-b8": {
+      "selected_backends": [
+        "flash_attention_3"
+      ],
+      "norm_dtypes": [
+        "torch.bfloat16"
+      ],
+      "mean_table_builds_per_step": 2.0,
+      "configuration": {
+        "gpu": "NVIDIA H200",
+        "attention_backend": "flash_attention_3",
+        "gradient_checkpointing": true,
+        "gradient_checkpointing_kwargs": {
+          "use_reentrant": false
+        },
+        "optimizer": "OptimizerNames.ADAMW_TORCH_FUSED",
+        "batch": 8,
+        "unpadded": true,
+        "offline_step": true,
+        "loss_filter": false
+      },
+      "steps": 95,
+      "phase_ms": {
+        "backbone": 166.63795250340513,
+        "head_and_loss": 12.470725660888771,
+        "optimizer": 15.843070361488744,
+        "other": 6.822352651232167,
+        "step_cuda_elapsed": 201.7741011770148
+      },
+      "detailed_ms": {
+        "body_forward": 54.10789935463353,
+        "body_backward_recompute_and_gradient_accumulation": 112.53005314877159,
+        "head_forward": 3.285462225110907,
+        "head_backward": 6.254363280848453,
+        "loss_scoring_and_metrics_forward": 2.2202572910409226,
+        "loss_backward": 0.7106428638884895,
+        "optimizer": 15.843070361488744,
+        "other_including_clipping": 6.822352651232167,
+        "step_cuda_elapsed": 201.7741011770148,
+        "clip_norm_and_scale": 3.687434773696096,
+        "zero_grad_cuda_interval": 0.003180799917563012
+      },
+      "geometry": {
+        "body_tokens": 368300,
+        "head_rows": 289158,
+        "valid_body_tokens": 368300,
+        "valid_completion_tokens": 289158,
+        "padded_body_slots": 840624,
+        "padded_completion_slots": 576024
+      },
+      "mean_host_ms": {
+        "clip": 12.18357905377879,
+        "zero_grad": 1.5067081377645464
+      },
+      "clip_norm_and_scale_ms": 3.687434773696096,
+      "zero_grad_cuda_interval_ms": 0.003180799917563012,
+      "body_padding_fraction": 0.561873084756086,
+      "completion_padding_fraction": 0.4980104995625182,
+      "backbone_tokens_removed_fraction": 0.561873084756086,
+      "floor_active_pct_all_valid": 10.345555025280296,
+      "floor_active_pct_negative_valid": 26.037949342849682
+    },
+    "previous-b1": {
+      "selected_backends": [
+        "flash_attention_3"
+      ],
+      "norm_dtypes": [
+        "torch.bfloat16"
+      ],
+      "mean_table_builds_per_step": null,
+      "configuration": {
+        "gpu": "NVIDIA H200",
+        "attention_backend": "flash_attention_3",
+        "gradient_checkpointing": true,
+        "gradient_checkpointing_kwargs": {
+          "use_reentrant": false
+        },
+        "optimizer": "OptimizerNames.ADAMW_TORCH_FUSED",
+        "batch": 1,
+        "unpadded": true,
+        "offline_step": false,
+        "loss_filter": false
+      },
+      "steps": 95,
+      "phase_ms": {
+        "backbone": 101.66874112580952,
+        "head_and_loss": 5.209298198787789,
+        "optimizer": 36.92567496048777,
+        "other": 17.136383563907522,
+        "step_cuda_elapsed": 160.9400978489926
+      },
+      "detailed_ms": {
+        "body_forward": 46.39790910419665,
+        "body_backward_recompute_and_gradient_accumulation": 55.27083202161287,
+        "head_forward": 0.8204277910684284,
+        "head_backward": 1.5619018090398689,
+        "loss_scoring_and_metrics_forward": 1.8736326851342853,
+        "loss_backward": 0.953335913545207,
+        "optimizer": 36.92567496048777,
+        "other_including_clipping": 17.136383563907522,
+        "step_cuda_elapsed": 160.9400978489926,
+        "clip_norm_and_scale": 11.198201922366493,
+        "zero_grad_cuda_interval": 1.4584037078054328
+      },
+      "geometry": {
+        "body_tokens": 47177,
+        "head_rows": 36861,
+        "valid_body_tokens": 47177,
+        "valid_completion_tokens": 36861,
+        "padded_body_slots": 47177,
+        "padded_completion_slots": 36861
+      },
+      "mean_host_ms": {
+        "clip": 4.630605020793155,
+        "zero_grad": 1.4746979266515394
+      },
+      "clip_norm_and_scale_ms": 11.198201922366493,
+      "zero_grad_cuda_interval_ms": 1.4584037078054328,
+      "body_padding_fraction": 0.0,
+      "completion_padding_fraction": 0.0,
+      "backbone_tokens_removed_fraction": 0.0,
+      "floor_active_pct_all_valid": 12.42505629255853,
+      "floor_active_pct_negative_valid": 28.989176530160137
+    },
+    "previous-b8": {
+      "selected_backends": [
+        "flash_attention_3"
+      ],
+      "norm_dtypes": [
+        "torch.bfloat16"
+      ],
+      "mean_table_builds_per_step": null,
+      "configuration": {
+        "gpu": "NVIDIA H200",
+        "attention_backend": "flash_attention_3",
+        "gradient_checkpointing": true,
+        "gradient_checkpointing_kwargs": {
+          "use_reentrant": false
+        },
+        "optimizer": "OptimizerNames.ADAMW_TORCH_FUSED",
+        "batch": 8,
+        "unpadded": true,
+        "offline_step": false,
+        "loss_filter": false
+      },
+      "steps": 95,
+      "phase_ms": {
+        "backbone": 162.27907088430305,
+        "head_and_loss": 12.172166622939862,
+        "optimizer": 21.036170798853824,
+        "other": 12.521039602003599,
+        "step_cuda_elapsed": 208.00844790810032
+      },
+      "detailed_ms": {
+        "body_forward": 50.56965954429225,
+        "body_backward_recompute_and_gradient_accumulation": 111.70941134001079,
+        "head_forward": 3.2494938775112754,
+        "head_backward": 6.195613984057778,
+        "loss_scoring_and_metrics_forward": 2.0903810325421786,
+        "loss_backward": 0.6366777288286309,
+        "optimizer": 21.036170798853824,
+        "other_including_clipping": 12.521039602003599,
+        "step_cuda_elapsed": 208.00844790810032,
+        "clip_norm_and_scale": 9.479350521689968,
+        "zero_grad_cuda_interval": 0.05545061008122407
+      },
+      "geometry": {
+        "body_tokens": 368300,
+        "head_rows": 289158,
+        "valid_body_tokens": 368300,
+        "valid_completion_tokens": 289158,
+        "padded_body_slots": 840624,
+        "padded_completion_slots": 576024
+      },
+      "mean_host_ms": {
+        "clip": 23.065134926429508,
+        "zero_grad": 1.4473031679364412
+      },
+      "clip_norm_and_scale_ms": 9.479350521689968,
+      "zero_grad_cuda_interval_ms": 0.05545061008122407,
+      "body_padding_fraction": 0.561873084756086,
+      "completion_padding_fraction": 0.4980104995625182,
+      "backbone_tokens_removed_fraction": 0.561873084756086,
+      "floor_active_pct_all_valid": 10.29783025197297,
+      "floor_active_pct_negative_valid": 25.917834450343808
+    }
+  },
+  "native_gpu": {
+    "status": "pass",
+    "checks": {
+      "alternating_sdpa_varlen_1e-06": true,
+      "alternating_sdpa_varlen_0.75": true,
+      "alternating_sdpa_varlen_2.0": true,
+      "batch1_retention1e-06": true,
+      "batch1_retention0.75": true,
+      "batch1_retention2.0": true,
+      "batch8_retention1e-06": true,
+      "batch8_retention0.75": true,
+      "batch8_retention2.0": true,
+      "documents_are_exactly_isolated": true
+    },
+    "metrics": {
+      "attention": "flash_attention_3"
+    }
+  },
+  "native_optimizer": {
+    "status": "pass",
+    "checks": {
+      "deferred_clip_exact_updates_and_reuse": true,
+      "exact_steps_and_table_reuse": true,
+      "discarded_gradients_released": true,
+      "aliasing_keeps_legacy_order": true
+    },
+    "metrics": {
+      "table_width": 512
+    }
+  },
+  "diagnostic_caveat": "CUDA elapsed phases include CPU launch gaps; body backward includes recomputation and gradient accumulation. Use official comparisons for throughput and peak allocated VRAM.",
+  "artifact_integrity": {
+    "exit_code": 0,
+    "sha256": "0ccdab6800d700879246fd539c2404e06caff03b36a64bfc1d548cfda8a953c4",
+    "bytes": 3814446,
+    "chunks": 1242
+  },
+  "job_status": {
+    "id": "6b1e4ba383f78225c4a2396b",
+    "docker_image": "public.ecr.aws/whitecircle/halo:hopper-1.3.0",
+    "flavor": "h200",
+    "created_at": "2026-12-13T07:39:15.814000+00:00",
+    "started_at": "2026-12-13T07:39:23.652000+00:00",
+    "finished_at": "2026-12-13T08:21:43.672000+00:00",
+    "status": {
+      "stage": "COMPLETED",
+      "ssh_url": "ssh://6b1e4ba383f78225c4a2396b@ssh.hf.jobs"
+    },
+    "durations": {
+      "scheduling_secs": 7,
+      "running_secs": 2540,
+      "total_secs": 2547
+    }
+  },
+  "cpu_conventions": {
+    "candidate": {
+      "complete": true,
+      "tests": 772,
+      "failures": {
+        "tests.cpu.conventions.test_ep_grad_scoring::test_routing_pinned_on_its_own_picks_changes_nothing[gpt_oss]": "AssertionError: model.layers.0.self_attn.k_proj.bias\nassert tensor(0.9999) > 0.9999\n +  where tensor(0.9999) = <built-in method cosine_similarity of type object at <process-address>>(tensor([ 0.2539, -0.0771,  0.0188, -0.0110,  0.0270,  0.0608,  0.0228,  0.0503,\\n         0.0449, -0.0327, -0.0095,  0....8,  0.0023,  0.0776,  0.0903,  0.0250,\\n         0.0481, -0.0398, -0.0065,  0.0064,  0.0084,  0.0287, -0.0156, -0.0713]), tensor([ 2.5781e-01, -7.6172e-02,  1.9165e-02, -1.2695e-02,  2.6855e-02,\\n         6.1523e-02,  2.3071e-02,  5.1025e-02...        4.8340e-02, -4.0039e-02, -6.9580e-03,  5.9814e-03,  9.2163e-03,\\n         2.8564e-02, -1.6113e-02, -7.1777e-02]), dim=0)\n +    where <built-in method cosine_similarity of type object at <process-address>> = F.cosine_similarity\n +    and   tensor([ 0.2539, -0.0771,  0.0188, -0.0110,  0.0270,  0.0608,  0.0228,  0.0503,\\n         0.0449, -0.0327, -0.0095,  0....8,  0.0023,  0.0776,  0.0903,  0.0250,\\n         0.0481, -0.0398, -0.0065,  0.0064,  0.0084,  0.0287, -0.0156, -0.0713]) = <built-in method flatten of Tensor object at <process-address>>()\n +      where <built-in method flatten of Tensor object at <process-address>> = tensor([ 0.2539, -0.0771,  0.0188, -0.0110,  0.0270,  0.0608,  0.0228,  0.0503,\\n         0.0449, -0.0327, -0.0095,  0....8,  0.0023,  0.0776,  0.0903,  0.0250,\\n         0.0481, -0.0398, -0.0065,  0.0064,  0.0084,  0.0287, -0.0156, -0.0713]).flatten\n +        where tensor([ 0.2539, -0.0771,  0.0188, -0.0110,  0.0270,  0.0608,  0.0228,  0.0503,\\n         0.0449, -0.0327, -0.0095,  0....8,  0.0023,  0.0776,  0.0903,  0.0250,\\n         0.0481, -0.0398, -0.0065,  0.0064,  0.0084,  0.0287, -0.0156, -0.0713]) = <built-in method float of Tensor object at <process-address>>()\n +          where <built-in method float of Tensor object at <process-address>> = tensor([ 0.2539, -0.0771,  0.0188, -0.0110,  0.0270,  0.0608,  0.0228,  0.0503,\\n         0.0449, -0.0327, -0.0095,  0....  0.0250,\\n         0.0481, -0.0398, -0.0065,  0.0064,  0.0084,  0.0287, -0.0156, -0.0713],\\n       dtype=torch.bfloat16).float\n +            where tensor([ 0.2539, -0.0771,  0.0188, -0.0110,  0.0270,  0.0608,  0.0228,  0.0503,\\n         0.0449, -0.0327, -0.0095,  0....  0.0250,\\n         0.0481, -0.0398, -0.0065,  0.0064,  0.0084,  0.0287, -0.0156, -0.0713],\\n       dtype=torch.bfloat16) = Parameter containing:\\ntensor([0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., ..., 0., 0., 0., 0., 0., 0., 0.,\\n        0., 0., 0., 0., 0., 0., 0., 0.], dtype=torch.bfloat16,\\n       requires_grad=True).grad\n +    and   tensor([ 2.5781e-01, -7.6172e-02,  1.9165e-02, -1.2695e-02,  2.6855e-02,\\n         6.1523e-02,  2.3071e-02,  5.1025e-02...        4.8340e-02, -4.0039e-02, -6.9580e-03,  5.9814e-03,  9.2163e-03,\\n         2.8564e-02, -1.6113e-02, -7.1777e-02]) = <built-in method flatten of Tensor object at <process-address>>()\n +      where <built-in method flatten of Tensor object at <process-address>> = tensor([ 2.5781e-01, -7.6172e-02,  1.9165e-02, -1.2695e-02,  2.6855e-02,\\n         6.1523e-02,  2.3071e-02,  5.1025e-02...        4.8340e-02, -4.0039e-02, -6.9580e-03,  5.9814e-03,  9.2163e-03,\\n         2.8564e-02, -1.6113e-02, -7.1777e-02]).flatten",
+        "tests.cpu.conventions.test_test_conventions::test_every_cpu_test_file_ends_in_its_pytest_main_entry": "AssertionError: CPU test files not ending in\n  if __name__ == \"__main__\":\n      raise SystemExit(pytest.main([__file__, \"-v\"]))\n    tests/cpu/trainers/test_offline_retention.py\nassert not ['tests/cpu/trainers/test_offline_retention.py']"
+      }
+    },
+    "base": {
+      "complete": true,
+      "tests": 2,
+      "failures": {
+        "tests.cpu.conventions.test_ep_grad_scoring::test_routing_pinned_on_its_own_picks_changes_nothing[gpt_oss]": "AssertionError: model.layers.0.self_attn.k_proj.bias\nassert tensor(0.9999) > 0.9999\n +  where tensor(0.9999) = <built-in method cosine_similarity of type object at <process-address>>(tensor([ 0.2539, -0.0771,  0.0188, -0.0110,  0.0270,  0.0608,  0.0228,  0.0503,\\n         0.0449, -0.0327, -0.0095,  0....8,  0.0023,  0.0776,  0.0903,  0.0250,\\n         0.0481, -0.0398, -0.0065,  0.0064,  0.0084,  0.0287, -0.0156, -0.0713]), tensor([ 2.5781e-01, -7.6172e-02,  1.9165e-02, -1.2695e-02,  2.6855e-02,\\n         6.1523e-02,  2.3071e-02,  5.1025e-02...        4.8340e-02, -4.0039e-02, -6.9580e-03,  5.9814e-03,  9.2163e-03,\\n         2.8564e-02, -1.6113e-02, -7.1777e-02]), dim=0)\n +    where <built-in method cosine_similarity of type object at <process-address>> = F.cosine_similarity\n +    and   tensor([ 0.2539, -0.0771,  0.0188, -0.0110,  0.0270,  0.0608,  0.0228,  0.0503,\\n         0.0449, -0.0327, -0.0095,  0....8,  0.0023,  0.0776,  0.0903,  0.0250,\\n         0.0481, -0.0398, -0.0065,  0.0064,  0.0084,  0.0287, -0.0156, -0.0713]) = <built-in method flatten of Tensor object at <process-address>>()\n +      where <built-in method flatten of Tensor object at <process-address>> = tensor([ 0.2539, -0.0771,  0.0188, -0.0110,  0.0270,  0.0608,  0.0228,  0.0503,\\n         0.0449, -0.0327, -0.0095,  0....8,  0.0023,  0.0776,  0.0903,  0.0250,\\n         0.0481, -0.0398, -0.0065,  0.0064,  0.0084,  0.0287, -0.0156, -0.0713]).flatten\n +        where tensor([ 0.2539, -0.0771,  0.0188, -0.0110,  0.0270,  0.0608,  0.0228,  0.0503,\\n         0.0449, -0.0327, -0.0095,  0....8,  0.0023,  0.0776,  0.0903,  0.0250,\\n         0.0481, -0.0398, -0.0065,  0.0064,  0.0084,  0.0287, -0.0156, -0.0713]) = <built-in method float of Tensor object at <process-address>>()\n +          where <built-in method float of Tensor object at <process-address>> = tensor([ 0.2539, -0.0771,  0.0188, -0.0110,  0.0270,  0.0608,  0.0228,  0.0503,\\n         0.0449, -0.0327, -0.0095,  0....  0.0250,\\n         0.0481, -0.0398, -0.0065,  0.0064,  0.0084,  0.0287, -0.0156, -0.0713],\\n       dtype=torch.bfloat16).float\n +            where tensor([ 0.2539, -0.0771,  0.0188, -0.0110,  0.0270,  0.0608,  0.0228,  0.0503,\\n         0.0449, -0.0327, -0.0095,  0....  0.0250,\\n         0.0481, -0.0398, -0.0065,  0.0064,  0.0084,  0.0287, -0.0156, -0.0713],\\n       dtype=torch.bfloat16) = Parameter containing:\\ntensor([0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., ..., 0., 0., 0., 0., 0., 0., 0.,\\n        0., 0., 0., 0., 0., 0., 0., 0.], dtype=torch.bfloat16,\\n       requires_grad=True).grad\n +    and   tensor([ 2.5781e-01, -7.6172e-02,  1.9165e-02, -1.2695e-02,  2.6855e-02,\\n         6.1523e-02,  2.3071e-02,  5.1025e-02...        4.8340e-02, -4.0039e-02, -6.9580e-03,  5.9814e-03,  9.2163e-03,\\n         2.8564e-02, -1.6113e-02, -7.1777e-02]) = <built-in method flatten of Tensor object at <process-address>>()\n +      where <built-in method flatten of Tensor object at <process-address>> = tensor([ 2.5781e-01, -7.6172e-02,  1.9165e-02, -1.2695e-02,  2.6855e-02,\\n         6.1523e-02,  2.3071e-02,  5.1025e-02...        4.8340e-02, -4.0039e-02, -6.9580e-03,  5.9814e-03,  9.2163e-03,\\n         2.8564e-02, -1.6113e-02, -7.1777e-02]).flatten",
+        "tests.cpu.conventions.test_test_conventions::test_every_cpu_test_file_ends_in_its_pytest_main_entry": "AssertionError: CPU test files not ending in\n  if __name__ == \"__main__\":\n      raise SystemExit(pytest.main([__file__, \"-v\"]))\n    tests/cpu/trainers/test_offline_retention.py\nassert not ['tests/cpu/trainers/test_offline_retention.py']"
+      }
+    },
+    "exit_codes": [
+      1,
+      1
+    ],
+    "new_failures": {}
+  }
+}

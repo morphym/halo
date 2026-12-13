@@ -1,0 +1,83 @@
+{
+  "diagnostic_only": true,
+  "timing": "CUDA elapsed intervals include launch gaps; body backward includes gradient accumulation. Statistics are reduced after the step end event. Use clean measure.json for throughput and peak VRAM.",
+  "configuration": {
+    "gpu": "NVIDIA H200",
+    "attention_backend": "flash_attention_3",
+    "gradient_checkpointing": true,
+    "gradient_checkpointing_kwargs": {
+      "use_reentrant": false
+    },
+    "optimizer": "OptimizerNames.ADAMW_TORCH_FUSED",
+    "batch": 8,
+    "unpadded": true,
+    "offline_step": false,
+    "loss_filter": false
+  },
+  "all_steps": {
+    "steps": 100,
+    "valid_tokens": 303581,
+    "negative_tokens": 120723,
+    "floor_active_tokens": 32238,
+    "floor_active_pct_all_valid": 10.619241652145556,
+    "floor_active_pct_negative_valid": 26.70410775080142,
+    "geometry": {
+      "body_tokens": 386346,
+      "head_rows": 303581,
+      "valid_body_tokens": 386346,
+      "valid_completion_tokens": 303581,
+      "padded_body_slots": 882904,
+      "padded_completion_slots": 607232
+    },
+    "mean_host_ms": {
+      "clip": 22.5111613702029,
+      "zero_grad": 1.449559389584465
+    },
+    "mean_ms": {
+      "body_forward": 64.25238697052002,
+      "body_backward_recompute_and_gradient_accumulation": 114.32958316802979,
+      "head_forward": 3.3114259099960326,
+      "head_backward": 6.210048005580902,
+      "loss_scoring_and_metrics_forward": 2.972671837806702,
+      "loss_backward": 0.8921507170796394,
+      "optimizer": 22.441079750061036,
+      "other_including_clipping": 13.447879287898541,
+      "step_cuda_elapsed": 227.85722564697267,
+      "clip_norm_and_scale": 9.86736156463623,
+      "zero_grad_cuda_interval": 0.0983004790567793
+    }
+  },
+  "steps_6_to_100": {
+    "steps": 95,
+    "valid_tokens": 289158,
+    "negative_tokens": 114890,
+    "floor_active_tokens": 29777,
+    "floor_active_pct_all_valid": 10.29783025197297,
+    "floor_active_pct_negative_valid": 25.917834450343808,
+    "geometry": {
+      "body_tokens": 368300,
+      "head_rows": 289158,
+      "valid_body_tokens": 368300,
+      "valid_completion_tokens": 289158,
+      "padded_body_slots": 840624,
+      "padded_completion_slots": 576024
+    },
+    "mean_host_ms": {
+      "clip": 23.065134926429508,
+      "zero_grad": 1.4473031679364412
+    },
+    "mean_ms": {
+      "body_forward": 50.56965954429225,
+      "body_backward_recompute_and_gradient_accumulation": 111.70941134001079,
+      "head_forward": 3.2494938775112754,
+      "head_backward": 6.195613984057778,
+      "loss_scoring_and_metrics_forward": 2.0903810325421786,
+      "loss_backward": 0.6366777288286309,
+      "optimizer": 21.036170798853824,
+      "other_including_clipping": 12.521039602003599,
+      "step_cuda_elapsed": 208.00844790810032,
+      "clip_norm_and_scale": 9.479350521689968,
+      "zero_grad_cuda_interval": 0.05545061008122407
+    }
+  }
+}

@@ -1,0 +1,113 @@
+NCCL version 2.31.2+cuda13.3
+
+[2026-12-13 07:40:36] j-pawitt-6b1e4ba383f78225c4a2396b-8aody333-39a29-tcn88:683:683 [0] int nccl_net_ofi_create_plugin(nccl_net_ofi_plugin_t**):278 NCCL WARN NET/OFI Failed to initialize rdma protocol
+
+[2026-12-13 07:40:36] j-pawitt-6b1e4ba383f78225c4a2396b-8aody333-39a29-tcn88:683:683 [0] int nccl_net_ofi_create_plugin(nccl_net_ofi_plugin_t**):418 NCCL WARN NET/OFI aws-ofi-nccl initialization failed
+
+[2026-12-13 07:40:36] j-pawitt-6b1e4ba383f78225c4a2396b-8aody333-39a29-tcn88:683:683 [0] ncclResult_t nccl_net_ofi_init(ncclDebugLogger_t):79 NCCL WARN NET/OFI Initializing plugin failed
+
+[2026-12-13 07:40:36] j-pawitt-6b1e4ba383f78225c4a2396b-8aody333-39a29-tcn88:683:683 [0] ncclResult_t nccl_ofi_gin_init(void**, uint64_t, ncclDebugLogger_t):45 NCCL WARN NET/OFI gin: OFI NET plugin has not been initialized. GIN requires the OFI NET plugin to be active.
+
+[2026-12-13 07:40:36] j-pawitt-6b1e4ba383f78225c4a2396b-8aody333-39a29-tcn88:683:683 [0] ncclResult_t nccl_ofi_gin_init(void**, uint64_t, ncclDebugLogger_t):45 NCCL WARN NET/OFI gin: OFI NET plugin has not been initialized. GIN requires the OFI NET plugin to be active.
+
+[2026-12-13 07:40:36] j-pawitt-6b1e4ba383f78225c4a2396b-8aody333-39a29-tcn88:683:683 [0] ncclResult_t nccl_ofi_gin_init(void**, uint64_t, ncclDebugLogger_t):45 NCCL WARN NET/OFI gin: OFI NET plugin has not been initialized. GIN requires the OFI NET plugin to be active.
+12/13/2026 07:40:37 - INFO - halo.runtime.process_group - World process group already has a >= timeout (0:30:00); not shortening to 0:30:00.
+12/13/2026 07:40:37 - INFO - halo.runtime.filesystem - Shared-filesystem scope: {'DIST_SHARED_FILESYSTEM': 'shared', 'DIST_INPUT_SHARED_FILESYSTEM': 'shared', 'DIST_OUTPUT_SHARED_FILESYSTEM': 'shared'} (set DIST_SHARED_FILESYSTEM=0 for per-node local storage).
+12/13/2026 07:40:37 - INFO - halo.runtime.process_group - Initialized distributed: backend=nccl timeout=0:30:00 world_size=1
+12/13/2026 07:40:37 - WARNING - halo.models.attention.backend_setup - cuDNN SDPA is off on this SM 9.0 GPU: cuDNN 9.19.0 returns NaN in the query gradient of a masked call at a key length 64 mod 128 (pytorch/pytorch#196678), which a padded batch hits as a skipped optimizer step. Masked SDPA calls run the mem-efficient kernel instead. cuDNN 9.26.0 lifts this.
+[INFO|configuration_utils.py:1154] 2026-12-13 07:40:37,077 >> Generate config GenerationConfig {
+  "output_attentions": false,
+  "output_hidden_states": false,
+  "use_cache": false
+}
+
+/usr/local/lib/python3.12/dist-packages/transformers/modeling_utils.py:3204: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+[Rank 0]   PASS: alternating_sdpa_varlen_1e-06
+[INFO|configuration_utils.py:1154] 2026-12-13 07:40:39,231 >> Generate config GenerationConfig {
+  "output_attentions": false,
+  "output_hidden_states": false,
+  "use_cache": false
+}
+
+/usr/local/lib/python3.12/dist-packages/transformers/modeling_utils.py:3204: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+[Rank 0]   PASS: alternating_sdpa_varlen_0.75
+[INFO|configuration_utils.py:1154] 2026-12-13 07:40:39,372 >> Generate config GenerationConfig {
+  "output_attentions": false,
+  "output_hidden_states": false,
+  "use_cache": false
+}
+
+[Rank 0]   PASS: alternating_sdpa_varlen_2.0
+[INFO|configuration_utils.py:1154] 2026-12-13 07:40:39,535 >> Generate config GenerationConfig {
+  "output_attentions": false,
+  "output_hidden_states": false,
+  "use_cache": false
+}
+
+[Rank 0]   PASS: batch1_retention1e-06
+[INFO|configuration_utils.py:1154] 2026-12-13 07:40:39,601 >> Generate config GenerationConfig {
+  "output_attentions": false,
+  "output_hidden_states": false,
+  "use_cache": false
+}
+
+[Rank 0]   PASS: batch1_retention0.75
+[INFO|configuration_utils.py:1154] 2026-12-13 07:40:39,668 >> Generate config GenerationConfig {
+  "output_attentions": false,
+  "output_hidden_states": false,
+  "use_cache": false
+}
+
+[Rank 0]   PASS: batch1_retention2.0
+[INFO|configuration_utils.py:1154] 2026-12-13 07:40:39,739 >> Generate config GenerationConfig {
+  "output_attentions": false,
+  "output_hidden_states": false,
+  "use_cache": false
+}
+
+[Rank 0]   PASS: batch8_retention1e-06
+[INFO|configuration_utils.py:1154] 2026-12-13 07:40:39,809 >> Generate config GenerationConfig {
+  "output_attentions": false,
+  "output_hidden_states": false,
+  "use_cache": false
+}
+
+[Rank 0]   PASS: batch8_retention0.75
+[INFO|configuration_utils.py:1154] 2026-12-13 07:40:39,880 >> Generate config GenerationConfig {
+  "output_attentions": false,
+  "output_hidden_states": false,
+  "use_cache": false
+}
+
+[Rank 0]   PASS: batch8_retention2.0
+[WARNING|logging.py:340] 2026-12-13 07:40:39,959 >> You are attempting to use Flash Attention 3 without specifying a dtype. This might lead to unexpected behaviour
+[INFO|configuration_utils.py:1154] 2026-12-13 07:40:39,960 >> Generate config GenerationConfig {
+  "output_attentions": false,
+  "output_hidden_states": false,
+  "use_cache": false
+}
+
+[Rank 0]   PASS: documents_are_exactly_isolated
+[Rank 0] 
+--- metrics ---
+  tokens/s/GPU      : None
+  cluster tokens/s  : None
+  peak mem (GiB)    : None
+  avg step time (s) : None
+[Rank 0] 
+--- checks ---
+[Rank 0]   alternating_sdpa_varlen_1e-06: PASS
+[Rank 0]   alternating_sdpa_varlen_0.75: PASS
+[Rank 0]   alternating_sdpa_varlen_2.0: PASS
+[Rank 0]   batch1_retention1e-06: PASS
+[Rank 0]   batch1_retention0.75: PASS
+[Rank 0]   batch1_retention2.0: PASS
+[Rank 0]   batch8_retention1e-06: PASS
+[Rank 0]   batch8_retention0.75: PASS
+[Rank 0]   batch8_retention2.0: PASS
+[Rank 0]   documents_are_exactly_isolated: PASS
+[Rank 0] 
+RESULT: PASS
+__HALO_TEST_RESULT__ {"status": "pass", "checks": {"alternating_sdpa_varlen_1e-06": true, "alternating_sdpa_varlen_0.75": true, "alternating_sdpa_varlen_2.0": true, "batch1_retention1e-06": true, "batch1_retention0.75": true, "batch1_retention2.0": true, "batch8_retention1e-06": true, "batch8_retention0.75": true, "batch8_retention2.0": true, "documents_are_exactly_isolated": true}, "metrics": {"attention": "flash_attention_3"}}

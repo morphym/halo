@@ -1,0 +1,1 @@
+{"torch": "2.11.0+cu130", "accelerate": "1.11.0", "transformers": "5.24.1", "cuda_devices": 0}

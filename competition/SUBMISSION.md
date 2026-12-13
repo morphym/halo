@@ -19,7 +19,11 @@ On the same loaded Qwen3 model, single-row batches use SDPA with completion-only
 
 ## Results
 
-Native GPU and official reference measurements are pending. 172 focused CPU tests passed, including unchanged fused-launch and stochastic-rounding tests, deferred-clip update parity, alternating attention, retention and non-finite step handling. The full convention suite completed with 766 passed, 4 skipped and two inherited failures reproduced on c2ab2533; no new failures. Historical results under offline-unpadding do not measure this candidate.
+The official original-Halo comparison passed every check at both required points with three repeats per side. Geometric-mean gain: **2.541194×**. The independent comparison against c2ab2533 measured **1.166893× (+16.69%)**; both points are outside noise.
+
+Measured source: c7ca21d4a10f97dabb1acfaf2cbda663c02c98a3. All 14 native H200 checks and four diagnostic replays passed; the GPU job completed. Timing targets were not fully met: B1 backbone 84.512 ms; optimizer B1/B8 22.670/15.843 ms. See [the report](artifacts/offline-refine3/REPORT.md), [exact summary](artifacts/offline-refine3/baseline-and-diagnostics.json), [original comparison](artifacts/offline-refine3/h200/refine3-results/cumulative/result.json) and [incremental comparison](artifacts/offline-refine3/h200/refine3-results/incremental/result.json).
+
+172 focused CPU tests passed. The full convention suite completed: 766 passed, 4 skipped and two inherited failures reproduced on c2ab2533; no new failures. The parked fixes remain excluded.
 
 ## Reproduce
 
@@ -39,7 +43,7 @@ The comparison against c2ab25331849fb431984fabc00854efaed64675c isolates this re
 
 Builds on Halo's BF16 stochastic optimizer, step guard, packed-row helpers and retention code; PyTorch norm reduction/checkpointing; Transformers Qwen3 attention and Tensor logits selection; TRL selective log-softmax; FlashAttention 3/2. Model and data revisions are pinned by the unchanged reference row. The integrated cache comes from this project's earlier work-hopper-adamw branch.
 
-Hugging Face CPU Jobs provides validation; one H200 job will provide native tests, comparisons and diagnostics after code publication. No partner track is entered. The mutable Qwen3 attention selection supports sequential training forwards, not concurrent calls on the same model. Pre-optimizer callbacks see unscaled gradients with deferred clipping.
+Hugging Face CPU Jobs provides validation; one completed H200 job provided native tests, comparisons and diagnostics after code publication. No partner track is entered. The mutable Qwen3 attention selection supports sequential training forwards, not concurrent calls on the same model. Pre-optimizer callbacks see unscaled gradients with deferred clipping.
 
 ## Acknowledgment
 

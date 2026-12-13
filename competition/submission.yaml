@@ -68,14 +68,30 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""
-  unit: ""
-  baseline: null
-  value: null
-  repeats: null
-  seed: null
-  conditions: "Refinement 3 pending native GPU and official reference measurement; earlier unpadding results do not measure this candidate."
-  points: []
+  metric: samples per second per GPU, geometric mean over the reference row's points
+  unit: samples/s/GPU
+  repeats: 3
+  seed: 42
+  baseline: 7.26
+  value: 18.4
+  conditions: 'reference row qwen3-4b-offline-grpo-1gpu (scripts/benchmarks/reference/rows.yaml), 100 steps, one discarded
+    warm-up launch per side per point, 3 interleaved repeats per side, base d18283633f241412d888c2d9a3c3858698be38bd, gain
+    2.5412 (+154.12%): the geometric mean of the speedups of the 2 points both sides fit, a point within noise counted as
+    1.0 (none). Not measured: none. Checks passed on every repeat: finite_loss, batch_digests, step1_loss, loss_mean. Peak
+    allocated GiB, base/head: seq 6k, batch 1 31.5/31.5; seq 6k, batch 8 31.6/46.0. Median seconds from launch to the end
+    of step 1, base/head: seq 6k, batch 1 39.5/39.4; seq 6k, batch 8 40.1/39.1. Median seconds from launch to the start of
+    the measured window, base/head: seq 6k, batch 1 40.5/40.2; seq 6k, batch 8 42.8/40.1. Step-1 gradient norm, the base''s
+    median and range and the head''s median, printed and not judged: seq 6k, batch 1 3.3 (3.3 to 3.3)/3.3; seq 6k, batch 8
+    1.4 (1.4 to 1.4)/1.4. The update record, printed and not judged: the fewest parameters an optimizer step ran over while
+    they held a gradient, base/head, and whether every repeat''s optimizer steps matched the first base repeat''s: seq 6k,
+    batch 1 398/398, as the first base repeat; seq 6k, batch 8 398/398, as the first base repeat.'
+  points:
+  - label: seq 6k, batch 1
+    baseline: 4.62
+    value: 8.6
+  - label: seq 6k, batch 8
+    baseline: 11.4
+    value: 39.5
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -153,8 +169,8 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # a "Platforms used" section.
 artifacts: ["competition/artifacts/offline-refine3", "competition/artifacts/offline-unpadding"]
 agents: [{name: "Codex", model: "GPT-6"}]          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: "Private work-offline-refine3 branch stacked on measured c2ab2533 runtime. 172 focused CPU tests passed, including unchanged optimizer tests. Native GPU and reference measurements pending; prior measurements remain historical evidence only."
-limitations: "Packed scoring currently requires single-GPU in-library dense Qwen3 text full fine-tuning, zero attention dropout and KL, accumulation one, static RoPE, BF16/FP16 and FA3/FA2; low-precision activation quantization, compile and sharded training are excluded. Different BF16 GEMM and attention kernels need numerical rather than bitwise parity."
+notes: "Measured c7ca21d4a10f97dabb1acfaf2cbda663c02c98a3 on one H200: original-Halo gain 2.541194x, incremental over c2ab2533 1.166893x. All official checks passed at both required points, 3 repeats each side. Native 14 checks and four phase replays passed; GPU job completed. 172 focused CPU tests passed; full conventions 766 passed, 4 skipped, 2 reproduced inherited failures. Timing targets missed: B1 backbone 84.512 ms; optimizer B1/B8 22.670/15.843 ms. Private branch work-offline-refine3; public submission pending."
+limitations: "The step optimization requires eligible unpadded in-library dense Qwen3 on one SM90 GPU, BF16, stock AdamW selection, accumulation one and per-step logging. Pre-optimizer callbacks see unscaled gradients. Backend dispatch assumes sequential forwards; released gradients can move descriptor addresses. The 6-10 ms optimizer and at-most-79 ms B1 backbone targets were not reached."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
