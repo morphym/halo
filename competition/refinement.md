@@ -10,7 +10,7 @@ with contiguous single-row dispatch.
 The inspiration describes resource allocation. Correctness follows from checkpoint recomputation, isolated
 causal attention, linear-map selection and the original optimizer arithmetic. The full implementation currently
 targets eligible dense Qwen3 offline GRPO on one Hopper GPU. General principles do not establish support or
-speedup across other architectures. The [submission](SUBMISSION.md) and [reproduction commands](reproduce.md)
+speedup across other architectures. The [submission](SUBMISSION.md) and [reproduction commands](reproduction.md)
 give the entry points.
 
 ## The objective being preserved
@@ -164,7 +164,7 @@ CUDA graphs. Later persistent-gradient and compilation experiments are excluded 
 
 ## Reproduction and validation
 
-Use [reproduce.md](reproduce.md) for the official two-point comparison and separate portable experiments.
+Use [reproduction.md](reproduction.md) for the official two-point comparison and separate portable experiments.
 The official row keeps its original configuration, 100 steps, seed 42, sample order and reference data.
 Three interleaved repeats run per side with discarded warm-ups. Throughput measures steps 6–100; peak
 allocated memory covers the run. Finite losses and matching batch digests are required.
