@@ -26,7 +26,7 @@ $q_{it}=\log\pi_\theta(c_{it}\mid P_i,c_{i,<t})$. The existing scheduled floor i
 
 ```math
 T_i=\sum_t m_{it},\qquad Z=\sum_i G_i^{-1}T_i,\qquad
-L=\frac{\sum_i G_i^{-1}\sum_t m_{it}\ell_{it}}{\operatorname{where}(Z=0,1,Z)}.
+L=\frac{\sum_i G_i^{-1}\sum_t m_{it}\ell_{it}}{\mathrm{where}(Z=0,1,Z)}.
 ```
 
 The numerator, weighted token denominator, rewards, advantages, floor schedule, sampler order and samples in
@@ -42,9 +42,9 @@ their forward through PyTorch's non-reentrant checkpointing.
 After loss forward and before backward, the controller samples current allocated CUDA memory:
 
 ```math
-p_t=\frac{\operatorname{memory\_allocated}(\mathrm{device})}{M_{\mathrm{device}}},\qquad
-\lambda_{t+1}=\operatorname{clip}_{[10^{-6},2]}
-\left(\lambda_t\exp\!\left(\operatorname{clip}_{[-1,1]}(\eta(p_t-p^*))\right)\right).
+p_t=\frac{\mathrm{memory\_allocated}(\mathrm{device})}{M_{\mathrm{device}}},\qquad
+\lambda_{t+1}=\mathrm{clip}_{[10^{-6},2]}
+\left(\lambda_t\exp\!\left(\mathrm{clip}_{[-1,1]}(\eta(p_t-p^*))\right)\right).
 ```
 
 Current settings are $p^*=0.72$, $\eta=1$ and initial $\lambda_0=2$. This samples allocated pressure at that
@@ -56,7 +56,7 @@ For decoder index $i\in\{0,\ldots,N-1\}$:
 ```math
 V_{i,\mathrm{mlp}}=\frac{1}{N-i},\qquad
 V_{i,\mathrm{attn}}=\frac{2}{N-i},\qquad
-\operatorname{retain}(i,b)\iff V_{i,b}>\lambda_t.
+\mathrm{retain}(i,b)\iff V_{i,b}>\lambda_t.
 ```
 
 These values are a fixed lifetime/compute heuristic. Increasing the price checkpoints lower-layer MLP blocks
@@ -122,8 +122,8 @@ The coefficient remains on the GPU; `defer_grad_scale()` supplies it to the opti
 the original in-place operation's casts:
 
 ```math
-g'_j=\operatorname{RN}_{\mathrm{BF16}}
-\left(g_j\,\operatorname{RN}_{\mathrm{BF16}}(\alpha)\right).
+g'_j=\mathrm{RN}_{\mathrm{BF16}}
+\left(g_j\,\mathrm{RN}_{\mathrm{BF16}}(\alpha)\right).
 ```
 
 The Hopper multi-tensor update loads a gradient, scales and rounds it in registers, and applies AdamW.
