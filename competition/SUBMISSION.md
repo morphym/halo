@@ -26,7 +26,7 @@
 
 One H200; median completions/s/GPU, three repeats per side, 100 steps. All 12 completed points passed the unchanged loss/data checks. Gain labels are truncated; [open the full-size chart](artifacts/portable-bench/speedup-vs-baseline-faceted.svg) or [inspect exact results](artifacts/portable-bench/recovered-summary.json).
 
-We introduce three minimal refinements inspired by *nature dynamics*: memory-pressure-driven activation retention, valid-token backbone/head compaction, and clipping inside Hopper multi-tensor AdamWBF16. The offline DAPO objective is preserved. The full implementation currently targets dense Qwen3 on one Hopper GPU.
+We introduce three minimal refinements inspired by *nature dynamics*: memory-pressure-driven activation retention, valid-token backbone/head compaction, and clipping inside Hopper multi-tensor AdamWBF16. The offline DAPO objective is preserved. The implementation targets the tested dense Qwen3 models on one Hopper GPU: **Qwen3-0.6B, Qwen3-1.7B, Qwen3-4B-Instruct-2507 and Qwen3-8B**. Other Qwen families are unverified.
 
 For the mathematics, implementation and support limits, visit **[refinement.md](refinement.md)**. To reproduce the original-Halo comparison, visit **[reproduction.md](reproduction.md)**.
 
@@ -35,6 +35,10 @@ This exploratory grid keeps every completed point. Qwen3-0.6B batch 64 was refus
 Team lead: @morphym · Track: opt-hf · Category: other · Branch: `work-submission` (private; public submission pending).
 
 Platforms used: Hugging Face CPU/H200 Jobs; charts generated locally on Mac. Dependencies, model/data revisions and attribution are in [Materials](refinement.md#materials).
+
+## Final submission still pending
+
+The public fork exists, but the final `work-submission` branch push and App verification are pending. A public Hugging Face Space or Lovable writeup and its URL are also pending. The result bucket is public evidence. `final_review` remains false until participant confirmation. Missing benchmark points and RTX coverage are listed above; no additional GPU run is scheduled.
 
 ## Acknowledgment
 
