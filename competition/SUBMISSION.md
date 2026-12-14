@@ -1,49 +1,62 @@
 # Submission
 
-## Track
+Track: **opt-hf**. Category: **other**. Model: **Qwen/Qwen3-4B-Instruct-2507**.
+Reference row: `qwen3-4b-offline-grpo-1gpu`.
 
-- Track: opt-hf; category: other
-- Model: Qwen/Qwen3-4B-Instruct-2507
-- Reference row: qwen3-4b-offline-grpo-1gpu
-- Team lead: @morphym
-- Private development branch: work-offline-refine3
-- Public submission branch: not published
+Team lead: @morphym
+
+Private submission branch: `work-submission`. Intended public submission branch: `work-submission`, not published.
 
 ## Method
 
-This refinement stacks on the measured c2ab2533 runtime. Supported single-Hopper offline training enables the cached multi-tensor AdamWBF16 implementation from work-hopper-adamw through an instance flag. Direct optimizer constructors retain legacy SM90 single-tensor dispatch; the existing SM100/103 kernel and upstream tests remain unchanged.
+We introduce a minimal set of refinements inspired by *nature dynamics*, built around model-agnostic principles.
+Rather than relying on a conventional static execution pipeline, we replaced it with three minimal refinements:
 
-Torch's batched per-parameter norms, dtype and final reduction are preserved. The device clip coefficient is deferred into the optimizer with the original gradient-dtype rounding. Model.zero_grad still discards gradients, preserving retention retry and unused-parameter behavior. HF's scalar NaN/Inf loss filtering is disabled only on eligible runs; logging and the existing non-finite update guard remain active.
+1. **Homeostatic Activation Retention (`f5b2d67a`).** A bidirectional memory-pressure price
+   $\lambda_{t+1}=\operatorname{clip}(\lambda_t\exp(\eta(p_t-p^*)))$ lets attention and MLP sub-blocks compete
+   locally through $V_{i,b}>\lambda_t$. Activations are retained when memory permits; rising pressure checkpoints
+   lower-value blocks first. Decisions stay fixed through the corresponding forward and backward.
+2. **Demand-Driven Unpadding & Compacted Head (`c2ab2533`).** Real prompt/completion tokens form a packed stream
+   with explicit cumulative sequence lengths for FA3 varlen. Tensor-valued `logits_to_keep` selects valid
+   completion prediction rows before `lm_head`. The DAPO numerator, denominator and sample order are preserved.
+3. **In-Register Optimizer Channeling & Contiguous B=1 Dispatch (`1ce71bfe`).** Device norm reduction supplies
+   `defer_grad_scale()` to Hopper multi-tensor AdamWBF16. Clipping is applied in registers with the original BF16
+   rounding, removing the separate gradient-scaling pass. Single-row batches use contiguous SDPA; larger batches
+   use packed FA3. Gradient buffers are still released with `set_to_none=True`.
 
-On the same loaded Qwen3 model, single-row batches use SDPA with completion-only head selection, and multi-row batches use unpadded FA3 varlen. The selected backend remains fixed through checkpoint backward. The objective, DAPO denominator, sampler and pressure-retention policy are unchanged. No last-layer prompt bypass or negative-floor pruning is included.
+The full implementation currently targets eligible dense Qwen3 offline GRPO on one Hopper GPU. The principles
+are general; support and speedups across other architectures are not established. See
+[refinement.md](refinement.md) for the mathematics, exact scope, dependencies and remaining costs.
 
-## Results
+## Results and validation
 
-The official original-Halo comparison passed every check at both required points with three repeats per side. Geometric-mean gain: **2.541194×**. The independent comparison against c2ab2533 measured **1.166893× (+16.69%)**; both points are outside noise.
+The previously completed official Qwen3-4B comparison measured **2.541×** over original Halo, with three
+interleaved repeats per side and all required checks passing at both points. Measured runtime:
+`c7ca21d4a10f97dabb1acfaf2cbda663c02c98a3`; evidence commit: `1ce71bfe`.
+[Measured evidence](artifacts/offline-refine3/REPORT.md) accompanies the unchanged manifest result.
 
-Measured source: c7ca21d4a10f97dabb1acfaf2cbda663c02c98a3. All 14 native H200 checks and four diagnostic replays passed; the GPU job completed. Timing targets were not fully met: B1 backbone 84.512 ms; optimizer B1/B8 22.670/15.843 ms. See [the report](artifacts/offline-refine3/REPORT.md), [exact summary](artifacts/offline-refine3/baseline-and-diagnostics.json), [original comparison](artifacts/offline-refine3/h200/refine3-results/cumulative/result.json) and [incremental comparison](artifacts/offline-refine3/h200/refine3-results/incremental/result.json).
+Fresh multi-model H200 results will be added after the running sweep completes. They are exploratory and are
+not substituted into the official row. RTX PRO 6000 measurements are deferred. The portable launcher has ten
+passing focused CPU tests; conventions have 766 passes, four skips and two reproduced inherited failures.
 
-172 focused CPU tests passed. The full convention suite completed: 766 passed, 4 skipped and two inherited failures reproduced on c2ab2533; no new failures. The parked fixes remain excluded.
+## Reproduction
 
-## Reproduce
-
-Use public.ecr.aws/whitecircle/halo:hopper-1.3.0 on one H200:
+Inside `public.ecr.aws/whitecircle/halo:hopper-1.3.0` on one H200, the manifest's base-compatible command is:
 
 ```bash
 HALO_OFFLINE_RETENTION=on HALO_OFFLINE_UNPADDING=auto HALO_OFFLINE_STEP=auto \
-python scripts/benchmarks/reference/compare.py run qwen3-4b-offline-grpo-1gpu \
-  --base d18283633f241412d888c2d9a3c3858698be38bd --repeats 3 \
-  --root /tmp/refine3-data --out /tmp/refine3-results --timeout 300
-python scripts/benchmarks/reference/compare.py report /tmp/refine3-results
+python scripts/benchmarks/reference/compare.py measure qwen3-4b-offline-grpo-1gpu \
+  --point 6144x8 --root /tmp/halo-reference --timeout 300
 ```
 
-The comparison against c2ab25331849fb431984fabc00854efaed64675c isolates this refinement. HALO_OFFLINE_STEP=off restores the previous runtime path. The reference kit, config and generated data remain unchanged.
+[reproduce.md](reproduce.md) gives the full paired comparison, both required points, public inputs and the
+separate portable sweep. Reference code, configurations, data and judging tolerances are unchanged.
 
-## Materials and platforms
+## Platforms used
 
-Builds on Halo's BF16 stochastic optimizer, step guard, packed-row helpers and retention code; PyTorch norm reduction/checkpointing; Transformers Qwen3 attention and Tensor logits selection; TRL selective log-softmax; FlashAttention 3/2. Model and data revisions are pinned by the unchanged reference row. The integrated cache comes from this project's earlier work-hopper-adamw branch.
-
-Hugging Face CPU Jobs provides validation; one completed H200 job provided native tests, comparisons and diagnostics after code publication. No partner track is entered. The mutable Qwen3 attention selection supports sequential training forwards, not concurrent calls on the same model. Pre-optimizer callbacks see unscaled gradients with deferred clipping.
+Hugging Face CPU Jobs ran validation; single-H200 Jobs ran comparisons and native checks in the pinned Halo
+image. Materials include Halo, PyTorch, Transformers Qwen3, TRL, FlashAttention 3/2, and the pinned public model
+and UltraFeedback dataset listed in [refinement.md](refinement.md#materials). No partner track is entered.
 
 ## Acknowledgment
 

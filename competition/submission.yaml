@@ -31,10 +31,10 @@ track: "opt-hf"
 partner_tracks: []
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: "Offline GRPO with deferred clipping, cached Hopper AdamW and per-batch attention"
+title: "Nature dynamics refinements for offline GRPO"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "Stack device-norm deferred clipping, opt-in cached Hopper AdamWBF16 and single-row SDPA on unpadded completion-only scoring and adaptive retention, preserving the objective and update rounding."
+description: "Three minimal refinements inspired by nature dynamics combine a bidirectional activation-retention price, valid-token backbone/head compaction and deferred in-register AdamWBF16 clipping. The full implemented stack targets dense Qwen3 on one Hopper GPU while preserving the offline DAPO objective and gradient-scaling rounding."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -161,17 +161,17 @@ final_review: false
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
 trajectories: []
-builds_on: ["PyTorch non-reentrant activation checkpointing; Halo packed-row and segment-marker helpers; Transformers Qwen3 Tensor-valued logits_to_keep and FlashAttention varlen dispatch; TRL selective_log_softmax; FlashAttention 3/2"]
+builds_on: ["Halo BF16 optimizer, stochastic rounding, step guard and packed-row/segment helpers; PyTorch non-reentrant checkpointing and foreach norm reduction; Transformers Qwen3 tensor-valued logits_to_keep; TRL selective_log_softmax; FlashAttention 3/2"]
 writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: ["competition/artifacts/offline-refine3", "competition/artifacts/offline-unpadding"]
+artifacts: ["competition/artifacts/offline-refine3", "competition/artifacts/offline-unpadding", "competition/artifacts/portable-bench"]
 agents: [{name: "Codex", model: "GPT-6"}]          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: "Measured c7ca21d4a10f97dabb1acfaf2cbda663c02c98a3 on one H200: original-Halo gain 2.541194x, incremental over c2ab2533 1.166893x. All official checks passed at both required points, 3 repeats each side. Native 14 checks and four phase replays passed; GPU job completed. 172 focused CPU tests passed; full conventions 766 passed, 4 skipped, 2 reproduced inherited failures. Timing targets missed: B1 backbone 84.512 ms; optimizer B1/B8 22.670/15.843 ms. Private branch work-offline-refine3; public submission pending."
-limitations: "The step optimization requires eligible unpadded in-library dense Qwen3 on one SM90 GPU, BF16, stock AdamW selection, accumulation one and per-step logging. Pre-optimizer callbacks see unscaled gradients. Backend dispatch assumes sequential forwards; released gradients can move descriptor addresses. The 6-10 ms optimizer and at-most-79 ms B1 backbone targets were not reached."
+notes: "Measured c7ca21d4a10f97dabb1acfaf2cbda663c02c98a3 on one H200: original-Halo gain 2.541194x, incremental over c2ab2533 1.166893x. All official checks passed at both required points, 3 repeats each side. Native 14 checks and four phase replays passed; GPU job completed. 172 focused CPU tests passed; full conventions 766 passed, 4 skipped, 2 reproduced inherited failures. Timing targets missed: B1 backbone 84.512 ms; optimizer B1/B8 22.670/15.843 ms. Submission branch work-submission; public submission pending. Fresh multi-model and larger-batch results are pending and are not part of this official result."
+limitations: "The full stack requires eligible in-library dense Qwen3, one SM90 GPU, BF16, full fine-tuning, zero KL, no dropout, accumulation one and per-step logging. Valid-target logits are still materialized. Descriptor cache misses and multi-row host-mask synchronization remain; callbacks before the optimizer see unscaled gradients, and backend switching assumes sequential forwards. RTX performance is unmeasured. The general principles are model-agnostic; broader architecture support is not established."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
-extra: {model: "Qwen/Qwen3-4B-Instruct-2507", reference_row: "qwen3-4b-offline-grpo-1gpu"}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
+extra: {"model": "Qwen/Qwen3-4B-Instruct-2507", "reference_row": "qwen3-4b-offline-grpo-1gpu", "submission_branch": "work-submission", "method_document": "competition/refinement.md", "reproduction_document": "competition/reproduce.md"}
