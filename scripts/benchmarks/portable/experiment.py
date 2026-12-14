@@ -20,10 +20,10 @@ from scripts.benchmarks.reference.provenance import (
     kit_files,
     kit_fingerprint,
     require_data,
-    resolve_commit,
     tree_file_digests,
 )
 from scripts.benchmarks.reference.rows import CANONICAL_FILE, Point, data_dir, load_rows
+from tests.common.equivalence.revisions import resolve_commit
 
 SOURCE_ROW = "qwen3-4b-offline-grpo-1gpu"
 
@@ -46,8 +46,7 @@ def training_template(source, model, settings):
 def run(args, plan, gpu, repo):
     os.environ["CUDA_VISIBLE_DEVICES"] = gpu.uuid
     os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
-    for name in ("HALO_OFFLINE_BACKBONE", "HALO_OFFLINE_PERSISTENT", "TRITON_INTERPRET"):
-        os.environ.pop(name, None)
+    os.environ.pop("TRITON_INTERPRET", None)
     os.environ.update(plan["profile"]["env"])
     if transformers.__version__ != "5.24.1":
         raise SystemExit(f"Use the pinned {plan['profile']['image']} image (Transformers 5.24.1)")
