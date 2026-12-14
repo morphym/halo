@@ -38,7 +38,7 @@ Platforms used: Hugging Face CPU/H200 Jobs; charts generated locally on Mac. Dep
 
 ## Final submission still pending
 
-The public fork exists, but the final `work-submission` branch push and App verification are pending. A public Hugging Face Space or Lovable writeup and its URL are also pending. The result bucket is public evidence. `final_review` remains false until participant confirmation. Missing benchmark points and RTX coverage are listed above; no additional GPU run is scheduled.
+The public fork exists, but the final `work-submission` branch push and App verification are pending. The [public writeup](https://huggingface.co/spaces/Pawitt/halo) is available; its URL is recorded in the manifest. The result bucket is separate evidence. `final_review` remains false until participant confirmation. Missing benchmark points and RTX coverage are listed above; no additional GPU run is scheduled.
 
 ## Acknowledgment
 
