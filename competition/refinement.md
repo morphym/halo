@@ -207,5 +207,4 @@ the verified internal B=1 dispatch described above.
 Hugging Face CPU Jobs ran focused tests and convention checks in the pinned Halo image. Single-H200 Jobs
 ran native CUDA checks, paired original-Halo comparisons and the stopped exploratory sweep after private
 code publication. Failed setup attempts are retained in the artifacts. RTX PRO 6000 has not been benchmarked
-in this sweep. No competition partner track is claimed. The [public writeup](https://huggingface.co/spaces/Pawitt/halo) is available. The final public-fork push
-and final-review confirmation remain pending the participant’s instruction.
+in this sweep. No competition partner track is claimed. The [public writeup](https://huggingface.co/spaces/Pawitt/halo) is available. The final public submission branch is `work-submission` in `morphym/halo`; the participant authorized final review and confirmed the GitHub App installation.

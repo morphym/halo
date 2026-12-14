@@ -1,6 +1,6 @@
-## morphym/halo
+## Offline GRPO · morphym/halo
 
-We introduce three minimal refinements inspired by *nature dynamics*: memory-pressure-driven activation retention, valid-token backbone/head compaction, and clipping inside Hopper multi-tensor AdamWBF16. The offline DAPO objective is preserved. The implementation targets the tested dense Qwen3 models on one Hopper GPU: **Qwen3-0.6B, Qwen3-1.7B, Qwen3-4B-Instruct-2507 and Qwen3-8B**.
+We introduce three minimal refinements inspired by *nature dynamics*: memory-pressure-driven activation retention, valid-token backbone/head compaction, and clipping inside Hopper multi-tensor AdamWBF16. The offline GRPO/DAPO objective is preserved. The implementation targets the tested dense Qwen3 models on one Hopper GPU: **Qwen3-0.6B, Qwen3-1.7B, Qwen3-4B-Instruct-2507 and Qwen3-8B**.
 
 ## Performance
 
@@ -34,11 +34,13 @@ One H200; median completions/s/GPU, three repeats per side, 100 steps. All 12 co
 
 Qwen3-0.6B batch 64 was refused before training; Qwen3-8B batch 8 was stopped. RTX is unmeasured. The exploratory results below accompany the manifest’s official two-point result of **2.541×**.
 
+The reference mapping places this Qwen3 offline-GRPO step-time row in `other`; `grpo` is not a manifest category.
+
 ## Details
 
 For the mathematics, implementation and support limits, visit **[refinement.md](refinement.md)**. To reproduce the original-Halo comparison, visit **[reproduction.md](reproduction.md)**.
 
-Team lead: @morphym · Track: opt-hf · Category: other · Branch: `work-submission` 
+Team lead: @morphym · Track: opt-hf · Workload: Offline GRPO · Manifest category: other · Branch: `work-submission`
 
 Platforms used: Hugging Face CPU/H200 Jobs; charts generated locally on Mac. Dependencies, model/data revisions and attribution are in [Materials](refinement.md#materials).
 
