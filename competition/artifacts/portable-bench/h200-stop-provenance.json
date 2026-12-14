@@ -1,0 +1,20 @@
+{
+  "job_id": "6b1f6a5883f78225c4a41d5f",
+  "job_url": "https://huggingface.co/jobs/Pawitt/6b1f6a5883f78225c4a41d5f",
+  "intentional_stop": true,
+  "requested_by": "participant",
+  "finished_utc": "2026-12-14T06:30:04.445000Z",
+  "provider_status": "ERROR",
+  "driver_exit_code": 1,
+  "reason": "Active training terminated and driver interrupted at participant request; no further GPU job launched.",
+  "measured_commit": "61ba27c196855c0d3421914be32cb8f5a95f82f8",
+  "training_matches": "1ce71bfe24a6887a72d313ff02642bf8372b3d41",
+  "gpu_archive_sha256": "786827f1cf596d95af9b3fd556e11370f74b3ca25222d125895b4bb81c4859ce",
+  "private_bucket_backup": "hf://buckets/Pawitt/jobs-artifacts/halo-portable-h200-v2/job-artifacts.tar.gz",
+  "cpu_postprocess_job": "6b1f8d94cc12545d65685464",
+  "incomplete": [
+    "qwen3-0.6b batch 64: rejected by existing declared-width logits guard before training",
+    "qwen3-8b batch 8: interrupted; no paired three-repeat result"
+  ],
+  "raw_recording_files": 107
+}

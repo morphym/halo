@@ -19,5 +19,5 @@ standalone entry point. Neither was changed in this branch.
 
 The first H200 attempt automatically exited after 67 seconds, before training, due to a data/checksum staging
 bug. Its verified archive and failure summary are retained here. The corrected staging path passed the CPU
-regression above. Fresh H200 measurements are pending. RTX PRO 6000 measurements are deferred. Its profile selects SDPA with
+regression above. The stopped H200 sweep has 12 passing completed comparison points; batch 64 was rejected and Qwen3-8B batch 8 was interrupted. See [the complete report](REPORT.md) and [recovered verdicts](recovered-summary.json). RTX PRO 6000 measurements are deferred. Its profile selects SDPA with
 retention enabled and the Hopper-specific unpadding/step paths disabled. No RTX speedup has been measured.

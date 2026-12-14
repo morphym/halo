@@ -56,13 +56,15 @@ python scripts/benchmarks/portable/run.py --gpu h200
 python scripts/benchmarks/portable/run.py --run --root /tmp/halo-portable
 
 # Target larger batches on a small model.
-python scripts/benchmarks/portable/run.py --run --models qwen3-0.6b --batches 16,32,64 \
+python scripts/benchmarks/portable/run.py --run --models qwen3-0.6b --batches 16,32 \
   --root /tmp/halo-portable-large
 ```
 
 The defaults test Qwen3-4B at batches 1/8/16, Qwen3-0.6B at 1/8/16/32/64, Qwen3-1.7B at 1/8/16/32,
 and Qwen3-8B at 1/8. There are 112 launches including warm-ups, so this sweep is longer than the official-row
-rerun. The H200 profile preserves the verified internal B=1 SDPA and B>1 FA3 varlen dispatch. It does not
+rerun. The historical batch-64 request is refused by the unchanged logits guard at this cap; explicitly
+select `1,8,16,32` for a complete Qwen3-0.6B sweep. See the [stopped-run report](artifacts/portable-bench/REPORT.md)
+for complete grids and preserved refusals. The H200 profile preserves the verified internal B=1 SDPA and B>1 FA3 varlen dispatch. It does not
 request a separate SDPA-only compatibility run.
 
 For later RTX PRO 6000 Blackwell testing, use `public.ecr.aws/whitecircle/halo:blackwell-1.3.0` and small models:

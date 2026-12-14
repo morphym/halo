@@ -35,9 +35,11 @@ interleaved repeats per side and all required checks passing at both points. Mea
 `c7ca21d4a10f97dabb1acfaf2cbda663c02c98a3`; evidence commit: `1ce71bfe`.
 [Measured evidence](artifacts/offline-refine3/REPORT.md) accompanies the unchanged manifest result.
 
-Fresh multi-model H200 results will be added after the running sweep completes. They are exploratory and are
-not substituted into the official row. RTX PRO 6000 measurements are deferred. The portable launcher has ten
-passing focused CPU tests; conventions have 766 passes, four skips and two reproduced inherited failures.
+The fresh H200 sweep was stopped at the participant’s request. Twelve completed comparison points passed
+all required checks, with 72 paired timed runs across four Qwen3 sizes. Batch 64 on Qwen3-0.6B was refused
+before training; Qwen3-8B batch 8 was interrupted. [All results and incomplete points](artifacts/portable-bench/REPORT.md)
+are retained separately from the official row. RTX performance is unmeasured. The launcher has ten passing
+focused CPU checks; conventions have 766 passes, four skips and two reproduced inherited failures.
 
 ## Reproduction
 

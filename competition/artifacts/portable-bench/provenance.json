@@ -13,6 +13,10 @@
   "ruff": "passed in pinned CPU image",
   "training_and_reference_kit": "unchanged from 1ce71bfe",
   "canonical_sha256": "41fa6a12783ba30cac5276b7bb7eaa9315932d2f5ab6157a51f372f50841f5b5",
-  "h200": "first attempt auto-exited after staging failure before training; CPU-validated fix ready for retry",
-  "rtx_pro_6000": "deferred; no new GPU allocation or performance claim"
+  "h200": "Stopped at participant request; 12 completed paired comparison points passed, two planned points unmeasured",
+  "rtx_pro_6000": "deferred; no new GPU allocation or performance claim",
+  "h200_job_id": "6b1f6a5883f78225c4a41d5f",
+  "measured_candidate": "61ba27c196855c0d3421914be32cb8f5a95f82f8",
+  "postprocessing_job_id": "6b1f8d94cc12545d65685464",
+  "raw_archive_sha256": "786827f1cf596d95af9b3fd556e11370f74b3ca25222d125895b4bb81c4859ce"
 }

@@ -176,10 +176,11 @@ across attention kernels. Within-noise throughput differences count as 1.0. Exac
 `scripts/benchmarks/reference/judging.py`.
 
 The previous official Qwen3-4B H200 result remains in the manifest and
-[measured report](artifacts/offline-refine3/REPORT.md). Fresh cross-model/larger-batch results will be added
-after the current sweep, including fit failures and slowdowns. No cross-model or cross-GPU average will be
-substituted for the official row. The new launcher has ten passing focused CPU checks; conventions have
-766 passes, four skips and two inherited failures reproduced on its starting version.
+[measured report](artifacts/offline-refine3/REPORT.md). The participant stopped the fresh sweep after 12
+completed paired comparison points, all passing the unchanged checks. [The full report](artifacts/portable-bench/REPORT.md)
+retains every completed point, the batch-64 preflight refusal and the interrupted Qwen3-8B batch-8 point.
+No cross-model or cross-GPU average replaces the official row. The launcher has ten passing focused CPU
+checks; conventions have 766 passes, four skips and two inherited failures reproduced on its starting version.
 
 RTX PRO 6000 testing is deferred. Its profile uses SDPA with retention and disables the Hopper step and
 varlen unpadding. Separate SDPA-only runs are reserved for later RTX work; the full H200 profile preserves
@@ -204,7 +205,7 @@ the verified internal B=1 dispatch described above.
 ## Platforms used
 
 Hugging Face CPU Jobs ran focused tests and convention checks in the pinned Halo image. Single-H200 Jobs
-ran native CUDA checks, paired original-Halo comparisons and the current exploratory sweep after private
+ran native CUDA checks, paired original-Halo comparisons and the stopped exploratory sweep after private
 code publication. Failed setup attempts are retained in the artifacts. RTX PRO 6000 has not been benchmarked
 in this sweep. No competition partner track is claimed. Public writeup publication and the final public-fork
 push remain pending the participant's instruction.
