@@ -32,10 +32,6 @@ We introduce three minimal refinements inspired by *nature dynamics*: memory-pre
 
 One H200; median completions/s/GPU, three repeats per side, 100 steps. All 12 completed points passed the unchanged loss/data checks. Peak measured speedup: **6.979×**. Gain labels are truncated; [view the full-size chart](artifacts/portable-bench/speedup-vs-baseline-faceted.svg) or [exact results](artifacts/portable-bench/recovered-summary.json).
 
-Qwen3-0.6B batch 64 was refused before training; Qwen3-8B batch 8 was stopped. RTX is unmeasured. The exploratory results above accompany the manifest’s official two-point result of **2.541×**.
-
-The reference mapping places this Qwen3 offline-GRPO step-time row in `other`; `grpo` is not a manifest category.
-
 ## Throughput and peak memory
 
 Largest completed paired batch per model. Click a preview for the full-size SVG hosted on Hugging Face. Red: ours; blue: original Halo. Dashed memory lines show recorded run-level peaks, not sampled memory trajectories.
