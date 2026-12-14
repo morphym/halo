@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 """Portable planning, safe GPU selection and pinned-model counts without a GPU allocation."""
 
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -12,8 +13,10 @@ import yaml
 from transformers import Qwen3Config, Qwen3ForCausalLM
 
 from scripts.benchmarks.portable import policy
-from scripts.benchmarks.portable.experiment import training_template
+from scripts.benchmarks.portable.experiment import stage_rollouts, training_template
 from scripts.benchmarks.portable.run import main
+from scripts.benchmarks.reference.provenance import require_data
+from scripts.benchmarks.reference.rows import CANONICAL_FILE, data_dir
 
 FOLDER = Path(__file__).resolve().parents[3] / "scripts/benchmarks/portable"
 
@@ -84,6 +87,25 @@ def test_run_binds_gpu_before_importing_the_training_driver(monkeypatch, capsys)
     monkeypatch.setattr("scripts.benchmarks.portable.run.importlib.import_module", load)
     assert main(["--run", "--models", "qwen3-0.6b"]) == 0
     capsys.readouterr()
+
+
+def test_rollout_staging_copies_both_files_and_resumes_without_hiding_corruption(tmp_path):
+    source = tmp_path / CANONICAL_FILE
+    payload = b'{"prompt":"test"}\n'
+    source.write_bytes(payload)
+    digest = hashlib.sha256(payload).hexdigest()
+    source.with_suffix(".jsonl.sha256").write_text(digest + "\n")
+    row = {"id": "portable-toy-offline", "launcher": "python", "dataset": {"sha256": digest}}
+    target = data_dir(tmp_path, row["id"], 6144) / CANONICAL_FILE
+    for _ in range(2):
+        stage_rollouts(source, target)
+        assert require_data(tmp_path, row, [6144]) == {"6144": digest}
+        assert target.read_bytes() == payload
+    target.write_bytes(b"corrupt")
+    stage_rollouts(source, target)
+    with pytest.raises(ValueError, match="sha256"):
+        require_data(tmp_path, row, [6144])
+    assert source.read_bytes() == payload
 
 
 @pytest.mark.parametrize("key", ["qwen3-0.6b", "qwen3-1.7b", "qwen3-4b", "qwen3-8b"])

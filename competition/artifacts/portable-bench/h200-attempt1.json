@@ -1,0 +1,13 @@
+{
+  "failed_job": "6b1f67da83f78225c4a4172d",
+  "status": "ERROR; automatic exit after 67 seconds",
+  "training_started": false,
+  "cause": "create_private_input creates a fresh parent for each file; copying checksum into the data parent raised FileExistsError",
+  "gpu_measurements": null,
+  "artifact": {
+    "exit_code": 1,
+    "sha256": "8970fbf61611a75cdaa818a805cf35dd5516fbb5ae8bc3ece01bac995b75345c",
+    "bytes": 6910,
+    "chunks": 3
+  }
+}

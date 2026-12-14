@@ -1,6 +1,6 @@
 {
   "scripts/benchmarks/portable/README.md": "352d15fc5b4d25eee6d9e81b711f0848decbd0dfd69a5afefffbb7d7f3489294",
-  "scripts/benchmarks/portable/experiment.py": "16943f7b820f1639a8bc3dac33f7b95bd95effd4dca662114f3d181ae696228a",
+  "scripts/benchmarks/portable/experiment.py": "1e6523371c6a215829058b764dfb1e94c4d4849f0436c3097fd4ae636d331d7b",
   "scripts/benchmarks/portable/model_configs/qwen3-0.6b.json": "cfbd7059ee9d6c98b5c742823bd9d375f5b516f7948a09b95e741cfcc81b645b",
   "scripts/benchmarks/portable/model_configs/qwen3-1.7b.json": "4f48a56ac0d48cba43de6c27c24490680fcf6e7350a2114e648191871d1bb38c",
   "scripts/benchmarks/portable/model_configs/qwen3-4b.json": "2280d1eb824dbfdc912090c6bbb4062e368f54075081153aa61dbffe638a1dcb",
@@ -8,5 +8,5 @@
   "scripts/benchmarks/portable/models.json": "6faa72839e8307faaebf3a6df7fd3af2072f1642edac507f6ad92f2c1f998ff1",
   "scripts/benchmarks/portable/policy.py": "03446dcb0343ecb86c7fe039f167481bd6376a347bb09600d96e3664343a5ea3",
   "scripts/benchmarks/portable/run.py": "ccec10226246224a632a49a77b3dc704c0199245f61ae0010d61295626c1b55f",
-  "tests/cpu/scripts/test_portable_bench.py": "17b250862adb5589440e33faf3fe77a639f1a1501afc043fe39d93ba571e1854"
+  "tests/cpu/scripts/test_portable_bench.py": "0a8183f7ea66791e5a7d360e5bb892cc790526b10a122503ee4785f1edddb529"
 }

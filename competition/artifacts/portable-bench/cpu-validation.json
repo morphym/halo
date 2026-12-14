@@ -22,7 +22,7 @@
   ],
   "focused": {
     "complete": true,
-    "tests": 9,
+    "tests": 10,
     "failures": {}
   },
   "new_failures": {}

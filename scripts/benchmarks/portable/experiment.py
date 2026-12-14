@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 
@@ -11,7 +12,7 @@ import yaml
 
 from scripts.benchmarks.reference.compare import ensure_data, launch_plan
 from scripts.benchmarks.reference.judging import judge_point, judge_row
-from scripts.benchmarks.reference.launching import DOES_NOT_FIT, FITS, Job, create_private_input, launch, log_tail
+from scripts.benchmarks.reference.launching import DOES_NOT_FIT, FITS, Job, launch, log_tail
 from scripts.benchmarks.reference.provenance import (
     create_base_tree,
     directory_stats,
@@ -41,6 +42,16 @@ def training_template(source, model, settings):
     if settings["attention"]:
         template["attn_implementation"] = settings["attention"]
     return yaml.safe_dump(template, sort_keys=False)
+
+
+def stage_rollouts(source, destination):
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    for original, target in (
+        (source, destination),
+        (source.with_suffix(".jsonl.sha256"), destination.with_suffix(".jsonl.sha256")),
+    ):
+        if not target.exists():
+            shutil.copyfile(original, target)
 
 
 def run(args, plan, gpu, repo):
@@ -96,12 +107,7 @@ def run(args, plan, gpu, repo):
                 "model": {"id": model["id"], "revision": model["revision"]},
             }
             target = data_dir(root, row["id"], 6144) / CANONICAL_FILE
-            for source, destination in (
-                (canonical, target),
-                (canonical.with_suffix(".jsonl.sha256"), target.with_suffix(".jsonl.sha256")),
-            ):
-                if not destination.exists():
-                    create_private_input(source, destination)
+            stage_rollouts(canonical, target)
             if require_data(root, row, [6144]) != data:
                 raise RuntimeError("The copied rollout text differs from the base-built pinned set")
             text = training_template((repo / reference["config"]).read_text(), model, plan["profile"])
@@ -148,7 +154,11 @@ def run(args, plan, gpu, repo):
             experiment["wall_launch_seconds"] = sum(job.seconds)
         except (RuntimeError, ValueError, OSError, subprocess.SubprocessError) as error:
             experiment.update(status="failed", error=str(error))
-        if head_state(repo, exclude=(root, out)) != head or require_data(root, reference, [6144]) != data:
+        if (
+            head_state(repo, exclude=(root, out)) != head
+            or require_data(root, reference, [6144]) != data
+            or require_data(root, row, [6144]) != data
+        ):
             raise RuntimeError("Source or canonical data changed during the comparison")
         publish(out / "summary.json", results)
     return int(any(m["status"] != "complete" for m in results["models"]))
